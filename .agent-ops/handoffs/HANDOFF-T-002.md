@@ -34,3 +34,15 @@
 2. **`node_modules`-dependent checks (`tsc`, `vitest`, `eslint`, `prettier`):**
    - **Deferred to `integration`**: `ls -la node_modules apps/api/node_modules` confirmed `No such file or directory` inside this isolated git worktree (per task brief, `pnpm install` was not run in the worktree and `node_modules` is populated on `integration`).
    - Master / `reviewer-integrator-agent` must run `pnpm --filter @apm/api typecheck`, `pnpm --filter @apm/api test`, `pnpm lint`, and `pnpm format:check` after merging/integrating onto `integration`.
+
+## Addendum — ESLint 10 `no-useless-assignment` Fix
+
+- **Branch:** `agent/backend/T-002-lint-fix` (branched from `integration` at `c2d7974`)
+- **Issue:** On `integration`, `eslint .` reported `apps/api/src/app.ts:57:9 error The value assigned to 'db' is not used in subsequent statements no-useless-assignment`.
+- **Fix Applied:** Updated `apps/api/src/app.ts` line 57 from `let db: DbHealthStatus = "down";` to `let db: DbHealthStatus;` so `db` is declared without a redundant initial assignment before the `try`/`catch` block (both branches of which assign `db` prior to read).
+- **Scoped Files Modified:**
+  - `apps/api/src/app.ts`
+  - `.agent-ops/handoffs/HANDOFF-T-002.md`
+- **Verification in Worktree:**
+  - `ls -la node_modules apps/api/node_modules` confirmed `No such file or directory` in this isolated worktree (and `pnpm install` was intentionally not run per task brief), so `eslint`, `tsc`, and `vitest` remain to be executed by Master / `reviewer-integrator-agent` after merging onto `integration`.
+  - Line-length / syntax sanity check via `python3` and `git diff` verified only the two scoped files were modified and formatting matches `.prettierrc` (`printWidth: 100`).
