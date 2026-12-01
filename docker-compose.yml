@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: apm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: apm
+      POSTGRES_PASSWORD: apm_dev_password
+      POSTGRES_DB: apm_dev
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - apm_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apm -d apm_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  apm_pgdata:

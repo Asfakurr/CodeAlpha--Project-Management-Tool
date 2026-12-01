@@ -1,6 +1,55 @@
 {
   "schema_version": "1.0.0",
   "project": "CodeAlpha Task 3 — Collaborative Project Management Tool",
-  "phase": "phase-1-agentic-infrastructure",
-  "tasks": []
+  "phase": "phase-3-wave-0-scaffolding",
+  "tasks": [
+    {
+      "id": "T-000",
+      "title": "Wave 0 monorepo bootstrap, Docker Compose Postgres 16, contracts stub, and centralized deps",
+      "owner": "master",
+      "wave": "wave-0",
+      "status": "in_progress",
+      "depends_on": []
+    },
+    {
+      "id": "T-001",
+      "title": "Wave 0 DB & Auth foundation scaffolding (Drizzle config, db client, auth module stubs)",
+      "owner": "db-auth-agent",
+      "wave": "wave-0",
+      "status": "pending",
+      "depends_on": ["T-000"]
+    },
+    {
+      "id": "T-002",
+      "title": "Wave 0 Express 5 backend scaffolding (app factory, server, middleware, /api/v1/health)",
+      "owner": "backend-agent",
+      "wave": "wave-0",
+      "status": "pending",
+      "depends_on": ["T-000"]
+    },
+    {
+      "id": "T-003",
+      "title": "Wave 0 Vite + React + Tailwind + Router + QueryClient frontend scaffolding",
+      "owner": "frontend-agent",
+      "wave": "wave-0",
+      "status": "pending",
+      "depends_on": ["T-000"]
+    },
+    {
+      "id": "T-004",
+      "title": "Wave 0 QA test runner & tooling scaffolding (Vitest + Playwright + smoke checks)",
+      "owner": "qa-test-agent",
+      "wave": "wave-0",
+      "status": "pending",
+      "depends_on": ["T-000", "T-001", "T-002", "T-003"]
+    },
+    {
+      "id": "T-005",
+      "title": "Wave 0 diff review, integration merge, and verification gate report",
+      "owner": "reviewer-integrator-agent",
+      "wave": "wave-0",
+      "status": "pending",
+      "depends_on": ["T-001", "T-002", "T-003", "T-004"]
+    }
+  ]
 }
