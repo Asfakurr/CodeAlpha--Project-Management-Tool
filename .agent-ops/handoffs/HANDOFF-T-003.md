@@ -40,3 +40,17 @@ Run on the `integration` root (where `node_modules` and built `@apm/contracts` a
 - `pnpm --filter @apm/web test`
 - `pnpm lint`
 - `pnpm format:check`
+
+---
+
+## Addendum: ESLint 10 `no-useless-assignment` Fix
+
+- **Branch:** `agent/frontend/T-003-lint-fix` (branched from `integration` @ `c2d7974`)
+- **Finding Addressed:** `apps/web/src/lib/apiClient.ts:55:7 error The value assigned to 'rawBody' is not used in subsequent statements no-useless-assignment`
+- **Change Applied:** In `apps/web/src/lib/apiClient.ts` (`normalizeApiError`), replaced `let rawBody: unknown = null;` with `let rawBody: unknown;` so `rawBody` is declared without a redundant initializer before being assigned in both `try` (`await response.json()`) and `catch` (`null`).
+- **Verification Evidence (Sandbox Worktree):**
+  1. Formatting & line check (`python3` + `node` on `apps/web/src/lib/apiClient.ts`)
+     - Exit code: `0` — `lines=112 ends_with_newline=True long_lines=[]`; `line55: "  let rawBody: unknown;"`.
+  2. `git diff --name-only` / `git status --short`
+     - Exit code: `0` — Scoped strictly to `apps/web/src/lib/apiClient.ts` and `.agent-ops/handoffs/HANDOFF-T-003.md`.
+  3. Note: `node_modules` is not present in this isolated worktree (and `pnpm install` was intentionally not run), so `pnpm lint` / `pnpm --filter @apm/web typecheck` / `pnpm format:check` must be re-verified on the `integration` root after merge.

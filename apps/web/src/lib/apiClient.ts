@@ -52,7 +52,7 @@ function isBodyInitLike(value: unknown): value is BodyInit {
 }
 
 async function normalizeApiError(response: Response): Promise<ApiError> {
-  let rawBody: unknown = null;
+  let rawBody: unknown;
   try {
     rawBody = await response.json();
   } catch {
