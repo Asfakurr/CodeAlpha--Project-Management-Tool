@@ -48,3 +48,11 @@ Because `node_modules` and localhost port binding (`http://localhost:5173`) requ
 - `pnpm --filter @apm/tests test` (Vitest cross-package `tests/api/health.test.ts`)
 - `pnpm lint` and `pnpm format:check`
 - `pnpm --filter @apm/tests test:e2e` (with `@apm/web` dev/preview server running at `http://localhost:5173`, if Playwright Chromium browser is installed)
+
+## Addendum — Review Fix (`REVIEW-T-004.md` `CHANGES_REQUESTED`)
+
+- **Change:** Collapsed `tests/e2e/smoke.spec.ts` lines 5–7 onto a single line (`await expect(page.getByRole("heading", { name: "APM Tools — Wave 0 Foundation" })).toBeVisible();`) to comply with `.prettierrc` (`printWidth: 100`).
+- **Verification (Worktree):**
+  - Command: `python3` line-length & trailing-newline check on `tests/e2e/smoke.spec.ts`
+  - Observed output: `lines=6, max_len=99, ends_with_newline=True, over_100=[]` (line 5 length = `99` chars including 2-space indent).
+  - Note: `node_modules` is absent in this isolated worktree (per instructions, `pnpm install` was not run); final `pnpm format:check` remains deferred to `integration` root.
