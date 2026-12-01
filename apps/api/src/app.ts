@@ -54,7 +54,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   app.use(cookieParser());
 
   app.get("/api/v1/health", async (_req, res) => {
-    let db: DbHealthStatus = "down";
+    let db: DbHealthStatus;
     try {
       db = await checkDbHealth();
     } catch (err) {
