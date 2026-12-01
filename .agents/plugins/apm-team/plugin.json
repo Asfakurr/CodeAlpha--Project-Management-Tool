@@ -1,0 +1,6 @@
+{
+  "name": "apm-team",
+  "displayName": "APM Multi-Agent Team",
+  "version": "1.0.0",
+  "description": "Multi-agent roles, rules, and coordination bundle for the collaborative Project Management Tool."
+}

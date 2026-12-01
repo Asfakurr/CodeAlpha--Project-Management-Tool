@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "status": "pending_phase_2_architecture",
+  "note": "Exact application directories are intentionally unassigned until Phase 2 human-approved architecture.",
+  "roles": {
+    "master": {
+      "owned_paths": [".agent-ops/**"],
+      "forbidden_paths": []
+    },
+    "db-auth-agent": {
+      "owned_paths": [],
+      "status": "TBD_PHASE_2"
+    },
+    "backend-agent": {
+      "owned_paths": [],
+      "status": "TBD_PHASE_2"
+    },
+    "frontend-agent": {
+      "owned_paths": [],
+      "status": "TBD_PHASE_2"
+    },
+    "qa-test-agent": {
+      "owned_paths": [".agent-ops/reports/QA-*.md"],
+      "app_test_paths": "TBD_PHASE_2",
+      "forbidden_domains": ["production_application_code"]
+    },
+    "reviewer-integrator-agent": {
+      "owned_paths": [".agent-ops/reports/REVIEW-*.md"],
+      "forbidden_domains": ["feature_authoring"]
+    }
+  }
+}

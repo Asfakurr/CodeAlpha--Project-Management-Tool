@@ -1,0 +1,17 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# High-churn local hook audit logs (keep directory via .gitkeep)
+.agent-ops/audit/*.jsonl
+
+# Python bytecode
+__pycache__/
+*.pyc
