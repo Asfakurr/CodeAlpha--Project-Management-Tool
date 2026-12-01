@@ -14,9 +14,7 @@ interface NormalizedError {
 
 function isMalformedJsonError(err: unknown): boolean {
   return (
-    err instanceof SyntaxError &&
-    "status" in err &&
-    (err as { status?: unknown }).status === 400
+    err instanceof SyntaxError && "status" in err && (err as { status?: unknown }).status === 400
   );
 }
 
@@ -67,12 +65,7 @@ export function notFoundHandler(req: Request, _res: Response, next: NextFunction
 /**
  * Global Express error-handling middleware returning the uniform ApiErrorBody envelope.
  */
-export function errorHandler(
-  err: unknown,
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): void {
+export function errorHandler(err: unknown, req: Request, res: Response, next: NextFunction): void {
   if (res.headersSent) {
     next(err);
     return;
