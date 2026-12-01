@@ -16,7 +16,7 @@
       "title": "Wave 0 DB & Auth foundation scaffolding (Drizzle config, db client, auth module stubs)",
       "owner": "db-auth-agent",
       "wave": "wave-0",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["T-000"]
     },
     {
@@ -24,7 +24,7 @@
       "title": "Wave 0 Express 5 backend scaffolding (app factory, server, middleware, /api/v1/health)",
       "owner": "backend-agent",
       "wave": "wave-0",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["T-000"]
     },
     {
@@ -32,7 +32,7 @@
       "title": "Wave 0 Vite + React + Tailwind + Router + QueryClient frontend scaffolding",
       "owner": "frontend-agent",
       "wave": "wave-0",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["T-000"]
     },
     {
@@ -40,7 +40,7 @@
       "title": "Wave 0 QA test runner & tooling scaffolding (Vitest + Playwright + smoke checks)",
       "owner": "qa-test-agent",
       "wave": "wave-0",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["T-000", "T-001", "T-002", "T-003"]
     },
     {
