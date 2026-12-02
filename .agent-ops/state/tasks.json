@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project": "CodeAlpha Task 3 — Collaborative Project Management Tool",
-  "phase": "phase-3-wave-0-complete-awaiting-wave-1-approval",
+  "phase": "phase-3-wave-1-db-auth",
   "tasks": [
     {
       "id": "T-000",
@@ -56,6 +56,47 @@
       "status": "done",
       "depends_on": ["T-001", "T-002", "T-003", "T-004"],
       "verification_report": ".agent-ops/reports/WAVE-0-VERIFICATION.md"
+    },
+    {
+      "id": "T-006",
+      "title": "Wave 1 shared auth, user, and project role contracts in @apm/contracts",
+      "owner": "master",
+      "wave": "wave-1",
+      "status": "in_progress",
+      "depends_on": ["T-005"],
+      "verification_report": ".agent-ops/reports/WAVE-1-VERIFICATION.md"
+    },
+    {
+      "id": "T-007",
+      "title": "Wave 1 Drizzle PostgreSQL schema (10 entities), SQL migrations, seed, Auth & OWNER/MEMBER RBAC",
+      "owner": "db-auth-agent",
+      "wave": "wave-1",
+      "status": "in_progress",
+      "depends_on": ["T-006"]
+    },
+    {
+      "id": "T-008",
+      "title": "Wave 1 Express app wiring (mount /api/v1/auth, live checkDbHealth, graceful pool shutdown)",
+      "owner": "backend-agent",
+      "wave": "wave-1",
+      "status": "pending",
+      "depends_on": ["T-007"]
+    },
+    {
+      "id": "T-009",
+      "title": "Wave 1 QA verification (migrations, seed, auth/refresh/CSRF, RBAC/IDOR security suite)",
+      "owner": "qa-test-agent",
+      "wave": "wave-1",
+      "status": "pending",
+      "depends_on": ["T-007", "T-008"]
+    },
+    {
+      "id": "T-010",
+      "title": "Wave 1 diff review, integration merge, and verification gate report",
+      "owner": "reviewer-integrator-agent",
+      "wave": "wave-1",
+      "status": "pending",
+      "depends_on": ["T-007", "T-008", "T-009"]
     }
   ]
 }
