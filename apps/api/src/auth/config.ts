@@ -5,14 +5,17 @@ const DEFAULT_ACCESS_EXPIRES_IN = "15m";
 const DEFAULT_REFRESH_EXPIRES_DAYS = 7;
 const MIN_PRODUCTION_SECRET_LENGTH = 32;
 
-export interface AuthConfig {
+export interface CookieConfig {
+  cookieSecure: boolean;
+  jwtRefreshExpiresDays: number;
+  corsOrigins: string[];
+}
+
+export interface AuthConfig extends CookieConfig {
   nodeEnv: string;
   jwtAccessSecret: string;
   jwtRefreshSecret: string;
   jwtAccessExpiresIn: string;
-  jwtRefreshExpiresDays: number;
-  cookieSecure: boolean;
-  corsOrigins: string[];
 }
 
 /**
@@ -58,6 +61,19 @@ function parseRefreshExpiresDays(rawValue: string | undefined): number {
 }
 
 /**
+ * Parses cookie and CORS settings from environment variables without requiring JWT secrets.
+ */
+export function getCookieConfig(
+  rawEnv: Record<string, string | undefined> = process.env,
+): CookieConfig {
+  return {
+    cookieSecure: rawEnv.COOKIE_SECURE?.trim() === "true",
+    jwtRefreshExpiresDays: parseRefreshExpiresDays(rawEnv.JWT_REFRESH_EXPIRES_DAYS),
+    corsOrigins: getCorsOrigins(rawEnv),
+  };
+}
+
+/**
  * Parses and validates authentication configuration from environment variables.
  * Accepts an optional environment map for deterministic testing.
  */
@@ -68,17 +84,13 @@ export function getAuthConfig(
   const jwtAccessSecret = parseSecret("JWT_ACCESS_SECRET", rawEnv.JWT_ACCESS_SECRET, nodeEnv);
   const jwtRefreshSecret = parseSecret("JWT_REFRESH_SECRET", rawEnv.JWT_REFRESH_SECRET, nodeEnv);
   const jwtAccessExpiresIn = rawEnv.JWT_ACCESS_EXPIRES_IN?.trim() || DEFAULT_ACCESS_EXPIRES_IN;
-  const jwtRefreshExpiresDays = parseRefreshExpiresDays(rawEnv.JWT_REFRESH_EXPIRES_DAYS);
-  const cookieSecure = rawEnv.COOKIE_SECURE?.trim() === "true";
-  const corsOrigins = getCorsOrigins(rawEnv);
+  const cookieConfig = getCookieConfig(rawEnv);
 
   return {
     nodeEnv,
     jwtAccessSecret,
     jwtRefreshSecret,
     jwtAccessExpiresIn,
-    jwtRefreshExpiresDays,
-    cookieSecure,
-    corsOrigins,
+    ...cookieConfig,
   };
 }
