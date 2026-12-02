@@ -76,10 +76,7 @@ export function signAccessToken(user: AuthUser, config: AuthConfig = getAuthConf
  * Verifies an HS256 access JWT and extracts the authenticated user claims.
  * Throws `401 UNAUTHENTICATED` on missing, invalid, tampered, or expired tokens.
  */
-export function verifyAccessToken(
-  token: string,
-  config: AuthConfig = getAuthConfig(),
-): AuthUser {
+export function verifyAccessToken(token: string, config: AuthConfig = getAuthConfig()): AuthUser {
   try {
     const decoded = jwt.verify(token, config.jwtAccessSecret, {
       algorithms: ["HS256"],

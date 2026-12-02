@@ -59,8 +59,7 @@ export function createVerifyOriginAndCsrf(
       const hasAccessCookie =
         typeof cookies[ACCESS_COOKIE_NAME] === "string" && cookies[ACCESS_COOKIE_NAME].length > 0;
       const hasRefreshCookie =
-        typeof cookies[REFRESH_COOKIE_NAME] === "string" &&
-        cookies[REFRESH_COOKIE_NAME].length > 0;
+        typeof cookies[REFRESH_COOKIE_NAME] === "string" && cookies[REFRESH_COOKIE_NAME].length > 0;
 
       if ((isUnsafeMethod || isRefreshOrLogout) && (hasAccessCookie || hasRefreshCookie)) {
         const csrfHeader = req.header("x-csrf-token");

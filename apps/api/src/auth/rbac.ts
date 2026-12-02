@@ -3,14 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import { z } from "zod";
 import { getDb, type DbExecutor } from "../db/client.js";
-import {
-  boardColumns,
-  boards,
-  comments,
-  projectMembers,
-  projects,
-  tasks,
-} from "../db/schema.js";
+import { boardColumns, boards, comments, projectMembers, projects, tasks } from "../db/schema.js";
 import { AppError } from "../lib/errors.js";
 import type { AuthUser, ProjectRole } from "./tokens.js";
 
@@ -234,9 +227,7 @@ export function canDeleteComment(
   actor: { userId: string; role: ProjectRole },
   comment: { authorId: string | null },
 ): boolean {
-  return (
-    actor.role === "OWNER" || (comment.authorId !== null && comment.authorId === actor.userId)
-  );
+  return actor.role === "OWNER" || (comment.authorId !== null && comment.authorId === actor.userId);
 }
 
 /**

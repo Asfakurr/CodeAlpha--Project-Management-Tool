@@ -28,11 +28,7 @@ export function getCorsOrigins(rawEnv: Record<string, string | undefined> = proc
   return origins.length > 0 ? origins : [DEFAULT_CORS_ORIGIN];
 }
 
-function parseSecret(
-  name: string,
-  value: string | undefined,
-  nodeEnv: string,
-): string {
+function parseSecret(name: string, value: string | undefined, nodeEnv: string): string {
   const trimmed = value?.trim() ?? "";
   if (trimmed.length === 0) {
     throw AppError.internal(`${name} is not configured`);

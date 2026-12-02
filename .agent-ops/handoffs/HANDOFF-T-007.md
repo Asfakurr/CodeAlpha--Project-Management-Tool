@@ -94,3 +94,33 @@
    - `pnpm --filter @apm/api typecheck`
    - `pnpm --filter @apm/api test`
    - `pnpm lint` and `pnpm format:check`
+
+---
+
+## Addendum: Format Fix (`REVIEW-T-007.md` `CHANGES_REQUESTED`)
+
+Applied all 8 Prettier (`printWidth: 100`) line-wrapping adjustments in `apps/api/src/auth/` on branch `agent/db-auth/T-007-wave1-db-auth`:
+
+1. `apps/api/src/auth/config.ts`: Collapsed `parseSecret` signature onto 1 line (`88` chars).
+2. `apps/api/src/auth/csrf.ts`: Collapsed `hasRefreshCookie` expression onto 1 line (`100` chars).
+3. `apps/api/src/auth/index.ts`: Collapsed `./middleware.js` re-export onto 1 line (`96` chars).
+4. `apps/api/src/auth/password.ts`: Collapsed `verifyPassword` header validation `if` onto 1 line (`97` chars).
+5. `apps/api/src/auth/rbac.ts`: Collapsed `../db/schema.js` import (`100` chars) and `canDeleteComment` return expression (`100` chars) onto 1 line each.
+6. `apps/api/src/auth/routes.ts`: Collapsed `./service.js` import (`100` chars) and `router.get("/me", ...)` signature (`98` chars) onto 1 line, re-indenting the handler body inside `router.get(...)`.
+7. `apps/api/src/auth/tokens.ts`: Collapsed `verifyAccessToken` signature onto 1 line (`98` chars).
+8. `apps/api/src/auth/auth.test.ts`: Wrapped `requireProjectRole("column", ["OWNER"], "columnId", dbMemberRole)` across multiple lines before `(memberRoleReq, {} as Response, nextMemberRole)`.
+
+### Addendum Verification Output
+
+- **Node v26.13.1 `stripTypeScriptTypes(..., { mode: "strip" })` + `<= 100` char line-width check across all 8 modified `.ts` files:**
+  - **Exit code:** `0`
+  - **Observed output:**
+    - `OK apps/api/src/auth/config.ts (85 lines, maxLen=100)`
+    - `OK apps/api/src/auth/csrf.ts (88 lines, maxLen=100)`
+    - `OK apps/api/src/auth/index.ts (52 lines, maxLen=96)`
+    - `OK apps/api/src/auth/password.ts (118 lines, maxLen=99)`
+    - `OK apps/api/src/auth/rbac.ts (421 lines, maxLen=100)`
+    - `OK apps/api/src/auth/routes.ts (138 lines, maxLen=100)`
+    - `OK apps/api/src/auth/tokens.ts (223 lines, maxLen=98)`
+    - `OK apps/api/src/auth/auth.test.ts (635 lines, maxLen=100)`
+- **Note:** `node_modules` / `prettier` is not installed in this isolated worktree, so `prettier --check` / `pnpm format:check` must be verified on the `integration` root (or via `git show`).

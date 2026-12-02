@@ -9,13 +9,7 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import { AppError } from "../lib/errors.js";
 import { verifyOriginAndCsrf } from "./csrf.js";
 import { authenticate } from "./middleware.js";
-import {
-  findUserById,
-  loginUser,
-  logoutSession,
-  refreshSession,
-  registerUser,
-} from "./service.js";
+import { findUserById, loginUser, logoutSession, refreshSession, registerUser } from "./service.js";
 import {
   REFRESH_COOKIE_NAME,
   clearAuthCookies,
@@ -114,34 +108,30 @@ export function createAuthRouter(): Router {
     },
   );
 
-  router.get(
-    "/me",
-    authenticate,
-    async (req: Request, res: Response, next: NextFunction) => {
-      try {
-        if (!req.user) {
-          throw new AppError({
-            code: ERROR_CODES.UNAUTHENTICATED,
-            statusCode: 401,
-            message: "Authentication required",
-          });
-        }
-
-        const user = await findUserById(req.user.id);
-        if (!user) {
-          throw new AppError({
-            code: ERROR_CODES.UNAUTHENTICATED,
-            statusCode: 401,
-            message: "Authentication required",
-          });
-        }
-
-        res.status(200).json({ data: { user } });
-      } catch (err) {
-        next(err);
+  router.get("/me", authenticate, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.user) {
+        throw new AppError({
+          code: ERROR_CODES.UNAUTHENTICATED,
+          statusCode: 401,
+          message: "Authentication required",
+        });
       }
-    },
-  );
+
+      const user = await findUserById(req.user.id);
+      if (!user) {
+        throw new AppError({
+          code: ERROR_CODES.UNAUTHENTICATED,
+          statusCode: 401,
+          message: "Authentication required",
+        });
+      }
+
+      res.status(200).json({ data: { user } });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   return router;
 }

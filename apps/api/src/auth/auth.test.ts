@@ -547,11 +547,12 @@ describe("RBAC policy helpers & middlewares", () => {
       user: { id: USER_BOB_ID, email: "bob@apm.local", name: "Bob Member" },
     });
     const nextMemberRole = vi.fn<NextFunction>();
-    await requireProjectRole("column", ["OWNER"], "columnId", dbMemberRole)(
-      memberRoleReq,
-      {} as Response,
-      nextMemberRole,
-    );
+    await requireProjectRole(
+      "column",
+      ["OWNER"],
+      "columnId",
+      dbMemberRole,
+    )(memberRoleReq, {} as Response, nextMemberRole);
     expect(nextMemberRole.mock.calls[0]?.[0]).toMatchObject({
       statusCode: 403,
       code: ERROR_CODES.FORBIDDEN,

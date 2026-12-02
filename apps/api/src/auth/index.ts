@@ -1,10 +1,6 @@
 export { getAuthConfig, getCorsOrigins, type AuthConfig } from "./config.js";
 export { createVerifyOriginAndCsrf, verifyOriginAndCsrf } from "./csrf.js";
-export {
-  authenticate,
-  verifySocketAuth,
-  type SocketHandshakeAuthInput,
-} from "./middleware.js";
+export { authenticate, verifySocketAuth, type SocketHandshakeAuthInput } from "./middleware.js";
 export { hashPassword, verifyPassword } from "./password.js";
 export {
   assertCanDeleteComment,

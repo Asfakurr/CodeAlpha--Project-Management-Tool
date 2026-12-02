@@ -73,14 +73,7 @@ export async function verifyPassword(plain: string, stored: string): Promise<boo
   }
 
   const [algorithm, nStr, rStr, pStr, saltHex, expectedKeyHex] = parts;
-  if (
-    algorithm !== "scrypt" ||
-    !nStr ||
-    !rStr ||
-    !pStr ||
-    !saltHex ||
-    !expectedKeyHex
-  ) {
+  if (algorithm !== "scrypt" || !nStr || !rStr || !pStr || !saltHex || !expectedKeyHex) {
     return false;
   }
 
