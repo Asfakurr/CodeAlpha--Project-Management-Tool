@@ -1,55 +1,61 @@
 {
   "schema_version": "1.0.0",
   "project": "CodeAlpha Task 3 — Collaborative Project Management Tool",
-  "phase": "phase-3-wave-0-scaffolding",
+  "phase": "phase-3-wave-0-complete-awaiting-wave-1-approval",
   "tasks": [
     {
       "id": "T-000",
       "title": "Wave 0 monorepo bootstrap, Docker Compose Postgres 16, contracts stub, and centralized deps",
       "owner": "master",
       "wave": "wave-0",
-      "status": "in_progress",
-      "depends_on": []
+      "status": "done",
+      "depends_on": [],
+      "verification_report": ".agent-ops/reports/WAVE-0-VERIFICATION.md"
     },
     {
       "id": "T-001",
       "title": "Wave 0 DB & Auth foundation scaffolding (Drizzle config, db client, auth module stubs)",
       "owner": "db-auth-agent",
       "wave": "wave-0",
-      "status": "in_progress",
-      "depends_on": ["T-000"]
+      "status": "done",
+      "depends_on": ["T-000"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-001.md"
     },
     {
       "id": "T-002",
       "title": "Wave 0 Express 5 backend scaffolding (app factory, server, middleware, /api/v1/health)",
       "owner": "backend-agent",
       "wave": "wave-0",
-      "status": "in_progress",
-      "depends_on": ["T-000"]
+      "status": "done",
+      "depends_on": ["T-000"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-002.md"
     },
     {
       "id": "T-003",
       "title": "Wave 0 Vite + React + Tailwind + Router + QueryClient frontend scaffolding",
       "owner": "frontend-agent",
       "wave": "wave-0",
-      "status": "in_progress",
-      "depends_on": ["T-000"]
+      "status": "done",
+      "depends_on": ["T-000"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-003.md"
     },
     {
       "id": "T-004",
       "title": "Wave 0 QA test runner & tooling scaffolding (Vitest + Playwright + smoke checks)",
       "owner": "qa-test-agent",
       "wave": "wave-0",
-      "status": "in_progress",
-      "depends_on": ["T-000", "T-001", "T-002", "T-003"]
+      "status": "done",
+      "depends_on": ["T-000", "T-001", "T-002", "T-003"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-004.md"
     },
     {
       "id": "T-005",
       "title": "Wave 0 diff review, integration merge, and verification gate report",
       "owner": "reviewer-integrator-agent",
       "wave": "wave-0",
-      "status": "pending",
-      "depends_on": ["T-001", "T-002", "T-003", "T-004"]
+      "status": "done",
+      "depends_on": ["T-001", "T-002", "T-003", "T-004"],
+      "verification_report": ".agent-ops/reports/WAVE-0-VERIFICATION.md"
     }
   ]
 }
