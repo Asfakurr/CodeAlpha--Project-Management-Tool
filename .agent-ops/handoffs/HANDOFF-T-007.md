@@ -241,3 +241,25 @@ pnpm --filter @apm/api build && pnpm --filter @apm/api typecheck && pnpm --filte
      Checking formatting...
      All matched files use Prettier code style!
      ```
+
+---
+
+## Addendum: `T-007` Bug Fix — Decouple CSRF/Cookie Config from JWT Secrets
+
+- **Branch:** `agent/db-auth/T-007-csrf-cookie-fix` (branched from `integration` at `f1c61b6`)
+- **Root Cause:** `GET /api/v1/auth/csrf` called `setCsrfCookie(res, csrfToken)` -> `getCsrfCookieOptions()`, which defaulted `config = getAuthConfig()` and threw `500 INTERNAL_ERROR` when `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` were unset.
+- **Files Modified:**
+  1. `apps/api/src/auth/config.ts`: Exported `CookieConfig` (`{ cookieSecure, jwtRefreshExpiresDays, corsOrigins }`) and `getCookieConfig(rawEnv = process.env): CookieConfig` without requiring JWT secrets; updated `AuthConfig extends CookieConfig` and reused `getCookieConfig(rawEnv)` inside `getAuthConfig()`.
+  2. `apps/api/src/auth/tokens.ts`: Added internal `CookieSettings = Pick<AuthConfig, "cookieSecure" | "jwtRefreshExpiresDays">` and `buildCookieOptions(...)` helper; updated `getCsrfCookieOptions`, `setCsrfCookie`, and `clearAuthCookies` to accept `CookieSettings` and default to `getCookieConfig()`, while keeping `getAccessCookieOptions`, `getRefreshCookieOptions`, `setAuthCookies`, `signAccessToken`, and `verifyAccessToken` requiring full `getAuthConfig()`.
+  3. `apps/api/src/auth/auth.test.ts`: Added unit tests verifying `getCookieConfig({})` and `getCsrfCookieOptions()` / `setCsrfCookie()` / `clearAuthCookies()` succeed without `JWT_ACCESS_SECRET` or `JWT_REFRESH_SECRET` set.
+
+### Verification Output (`agent/db-auth/T-007-csrf-cookie-fix`)
+
+- **Environment Note:** `node_modules` is not present in this isolated worktree (`tsc`, `eslint`, `prettier`, and `vitest` binaries were unavailable in `$PATH`).
+- **Node v26.13.1 `stripTypeScriptTypes` + `node --input-type=module --check` + `<= 100` char line-width check:**
+  - **Exit code:** `0`
+  - **Observed output:**
+    - `OK apps/api/src/auth/config.ts (97 lines, maxLen=100)`
+    - `OK apps/api/src/auth/tokens.ts (213 lines, maxLen=99)`
+    - `OK apps/api/src/auth/auth.test.ts (688 lines, maxLen=100)`
+- **Follow-up on `integration` after merge:** Run `pnpm --filter @apm/api typecheck`, `pnpm --filter @apm/api exec vitest run src/auth/auth.test.ts src/app.test.ts`, `pnpm lint`, and `pnpm format:check`.

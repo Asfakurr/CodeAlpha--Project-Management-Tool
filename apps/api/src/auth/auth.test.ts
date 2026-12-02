@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbExecutor } from "../db/client.js";
 import { AppError } from "../lib/errors.js";
-import { getAuthConfig, type AuthConfig } from "./config.js";
+import { getAuthConfig, getCookieConfig, type AuthConfig } from "./config.js";
 import { createVerifyOriginAndCsrf } from "./csrf.js";
 import { authenticate, verifySocketAuth } from "./middleware.js";
 import { hashPassword, verifyPassword } from "./password.js";
@@ -30,8 +30,10 @@ import {
   clearAuthCookies,
   generateCsrfToken,
   generateRefreshToken,
+  getCsrfCookieOptions,
   hashRefreshToken,
   setAuthCookies,
+  setCsrfCookie,
   signAccessToken,
   verifyAccessToken,
   type AuthUser,
@@ -179,6 +181,14 @@ describe("auth config", () => {
       expect((err as AppError).code).toBe(ERROR_CODES.INTERNAL_ERROR);
     }
   });
+
+  it("parses getCookieConfig({}) without requiring JWT secrets", () => {
+    expect(getCookieConfig({})).toEqual({
+      cookieSecure: false,
+      jwtRefreshExpiresDays: 7,
+      corsOrigins: ["http://localhost:5173"],
+    });
+  });
 });
 
 describe("password hashing (scrypt)", () => {
@@ -305,6 +315,49 @@ describe("tokens and auth cookies", () => {
       httpOnly: true,
       secure: true,
     });
+  });
+
+  it("builds, sets, and clears CSRF/auth cookies without JWT secrets in process.env", () => {
+    const prevAccess = process.env.JWT_ACCESS_SECRET;
+    const prevRefresh = process.env.JWT_REFRESH_SECRET;
+    delete process.env.JWT_ACCESS_SECRET;
+    delete process.env.JWT_REFRESH_SECRET;
+
+    try {
+      const options = getCsrfCookieOptions();
+      expect(options).toEqual({
+        httpOnly: false,
+        sameSite: "lax",
+        secure: false,
+        path: "/",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      });
+
+      const { res, cookieCalls, clearedCalls } = createMockResponse();
+      setCsrfCookie(res, "csrf-bootstrap");
+      expect(cookieCalls).toEqual([
+        {
+          name: CSRF_COOKIE_NAME,
+          value: "csrf-bootstrap",
+          options,
+        },
+      ]);
+
+      clearAuthCookies(res);
+      expect(clearedCalls).toHaveLength(3);
+    } finally {
+      if (prevAccess === undefined) {
+        delete process.env.JWT_ACCESS_SECRET;
+      } else {
+        process.env.JWT_ACCESS_SECRET = prevAccess;
+      }
+
+      if (prevRefresh === undefined) {
+        delete process.env.JWT_REFRESH_SECRET;
+      } else {
+        process.env.JWT_REFRESH_SECRET = prevRefresh;
+      }
+    }
   });
 });
 

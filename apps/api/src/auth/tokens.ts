@@ -3,7 +3,9 @@ import { ERROR_CODES } from "@apm/contracts";
 import type { CookieOptions, Response } from "express";
 import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
 import { AppError } from "../lib/errors.js";
-import { getAuthConfig, type AuthConfig } from "./config.js";
+import { getAuthConfig, getCookieConfig, type AuthConfig } from "./config.js";
+
+type CookieSettings = Pick<AuthConfig, "cookieSecure" | "jwtRefreshExpiresDays">;
 
 export const ACCESS_COOKIE_NAME = "apm_access";
 export const REFRESH_COOKIE_NAME = "apm_refresh";
@@ -139,32 +141,36 @@ export function generateCsrfToken(): string {
   return randomBytes(32).toString("base64url");
 }
 
+function buildCookieOptions(
+  httpOnly: boolean,
+  path: string,
+  secure: boolean,
+): Pick<CookieOptions, "httpOnly" | "sameSite" | "secure" | "path"> {
+  return {
+    httpOnly,
+    sameSite: "lax",
+    secure,
+    path,
+  };
+}
+
 export function getAccessCookieOptions(config: AuthConfig = getAuthConfig()): CookieOptions {
   return {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: config.cookieSecure,
-    path: "/",
+    ...buildCookieOptions(true, "/", config.cookieSecure),
     maxAge: parseDurationToMs(config.jwtAccessExpiresIn, 15 * 60 * 1000),
   };
 }
 
 export function getRefreshCookieOptions(config: AuthConfig = getAuthConfig()): CookieOptions {
   return {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: config.cookieSecure,
-    path: "/api/v1/auth",
+    ...buildCookieOptions(true, "/api/v1/auth", config.cookieSecure),
     maxAge: config.jwtRefreshExpiresDays * 24 * 60 * 60 * 1000,
   };
 }
 
-export function getCsrfCookieOptions(config: AuthConfig = getAuthConfig()): CookieOptions {
+export function getCsrfCookieOptions(config: CookieSettings = getCookieConfig()): CookieOptions {
   return {
-    httpOnly: false,
-    sameSite: "lax",
-    secure: config.cookieSecure,
-    path: "/",
+    ...buildCookieOptions(false, "/", config.cookieSecure),
     maxAge: config.jwtRefreshExpiresDays * 24 * 60 * 60 * 1000,
   };
 }
@@ -188,7 +194,7 @@ export function setAuthCookies(
 export function setCsrfCookie(
   res: Response,
   csrfToken: string,
-  config: AuthConfig = getAuthConfig(),
+  config: CookieSettings = getCookieConfig(),
 ): void {
   res.cookie(CSRF_COOKIE_NAME, csrfToken, getCsrfCookieOptions(config));
 }
@@ -196,27 +202,11 @@ export function setCsrfCookie(
 /**
  * Clears all authentication and CSRF cookies using matching cookie paths/attributes.
  */
-export function clearAuthCookies(res: Response, config: AuthConfig = getAuthConfig()): void {
-  const accessOptions = getAccessCookieOptions(config);
-  const refreshOptions = getRefreshCookieOptions(config);
-  const csrfOptions = getCsrfCookieOptions(config);
-
-  res.clearCookie(ACCESS_COOKIE_NAME, {
-    httpOnly: accessOptions.httpOnly,
-    sameSite: accessOptions.sameSite,
-    secure: accessOptions.secure,
-    path: accessOptions.path,
-  });
-  res.clearCookie(REFRESH_COOKIE_NAME, {
-    httpOnly: refreshOptions.httpOnly,
-    sameSite: refreshOptions.sameSite,
-    secure: refreshOptions.secure,
-    path: refreshOptions.path,
-  });
-  res.clearCookie(CSRF_COOKIE_NAME, {
-    httpOnly: csrfOptions.httpOnly,
-    sameSite: csrfOptions.sameSite,
-    secure: csrfOptions.secure,
-    path: csrfOptions.path,
-  });
+export function clearAuthCookies(res: Response, config: CookieSettings = getCookieConfig()): void {
+  res.clearCookie(ACCESS_COOKIE_NAME, buildCookieOptions(true, "/", config.cookieSecure));
+  res.clearCookie(
+    REFRESH_COOKIE_NAME,
+    buildCookieOptions(true, "/api/v1/auth", config.cookieSecure),
+  );
+  res.clearCookie(CSRF_COOKIE_NAME, buildCookieOptions(false, "/", config.cookieSecure));
 }
