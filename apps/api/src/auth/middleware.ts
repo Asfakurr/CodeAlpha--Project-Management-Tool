@@ -5,10 +5,13 @@ import { getAuthConfig, getCorsOrigins, type AuthConfig } from "./config.js";
 import type { ProjectContext } from "./rbac.js";
 import { ACCESS_COOKIE_NAME, verifyAccessToken, type AuthUser } from "./tokens.js";
 
-declare module "express-serve-static-core" {
-  interface Request {
-    user?: AuthUser;
-    projectContext?: ProjectContext;
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    interface Request {
+      user?: AuthUser;
+      projectContext?: ProjectContext;
+    }
   }
 }
 

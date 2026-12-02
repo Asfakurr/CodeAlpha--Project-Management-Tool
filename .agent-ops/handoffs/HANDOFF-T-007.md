@@ -4,7 +4,7 @@
 - **Owner:** `db-auth-agent`
 - **Base Commit:** `7d7cee6` (`integration`)
 - **Branch:** `agent/db-auth/T-007-wave1-db-auth`
-- **Status:** Ready for Master / Reviewer verification, integration merge, and `integration`-root `drizzle-kit generate` / `migrate` / `vitest` / `typecheck` / `lint` / `format:check`
+- **Status:** Verified (`T-007` + `T-007B` + `T-007C` — `build`, `typecheck`, `vitest`, `lint`, and `format:check` all exited `0`)
 
 ---
 
@@ -124,3 +124,120 @@ Applied all 8 Prettier (`printWidth: 100`) line-wrapping adjustments in `apps/ap
     - `OK apps/api/src/auth/tokens.ts (223 lines, maxLen=98)`
     - `OK apps/api/src/auth/auth.test.ts (635 lines, maxLen=100)`
 - **Note:** `node_modules` / `prettier` is not installed in this isolated worktree, so `prettier --check` / `pnpm format:check` must be verified on the `integration` root (or via `git show`).
+
+---
+
+## Addendum: `T-007B` — Drizzle Migrations & Verification on `integration` Root
+
+- **Branch:** `integration` (merged `594388f`)
+- **Generated Migration Files (`apps/api/src/db/migrations/`):**
+  1. `apps/api/src/db/migrations/0000_rainy_red_wolf.sql` (`8819` bytes, 132 lines — 3 enums, 10 tables, all FKs, indexes, `comments_body_not_empty_check`, and `users_email_lower_idx`)
+  2. `apps/api/src/db/migrations/meta/0000_snapshot.json` (`28247` bytes)
+  3. `apps/api/src/db/migrations/meta/_journal.json` (`208` bytes)
+
+### Exact Command Outputs Observed on `integration`
+
+1. **`pnpm --filter @apm/api db:generate`**
+   - **Exit code:** `0`
+   - **Observed output:**
+     ```text
+     $ drizzle-kit generate
+     No config path provided, using default 'drizzle.config.ts'
+     Reading config file '/Users/asfakur/CodeAlpha/apmTools/apps/api/drizzle.config.ts'
+     10 tables
+     board_columns 7 columns 1 indexes 2 fks
+     boards 6 columns 1 indexes 1 fks
+     comments 6 columns 1 indexes 2 fks
+     notifications 8 columns 1 indexes 3 fks
+     project_members 4 columns 1 indexes 2 fks
+     projects 6 columns 1 indexes 1 fks
+     refresh_tokens 7 columns 1 indexes 1 fks
+     task_assignments 4 columns 1 indexes 3 fks
+     tasks 11 columns 2 indexes 3 fks
+     users 7 columns 1 indexes 0 fks
+
+     [✓] Your SQL migration file ➜ src/db/migrations/0000_rainy_red_wolf.sql 🚀
+     ```
+
+2. **`pnpm --filter @apm/api typecheck`**
+   - **Exit code:** `2` (failed — 11 errors across 3 files)
+   - **Observed output:**
+     ```text
+     $ tsc -p tsconfig.json --noEmit
+     src/auth/middleware.ts:8:16 - error TS2664: Invalid module name in augmentation, module 'express-serve-static-core' cannot be found.
+     src/auth/middleware.ts:59:9 - error TS2339: Property 'user' does not exist on type 'Request<ParamsDictionary, any, any, ParsedQs, Record<string, any>>'.
+     src/auth/rbac.ts:33:12 - error TS2339: Property 'user' does not exist on type 'Request<...>'
+     src/auth/rbac.ts:40:14 - error TS2339: Property 'user' does not exist on type 'Request<...>'
+     src/auth/rbac.ts:265:11 - error TS2339: Property 'projectContext' does not exist on type 'Request<...>'
+     src/auth/rbac.ts:292:11 - error TS2339: Property 'projectContext' does not exist on type 'Request<...>'
+     src/auth/rbac.ts:333:11 - error TS2339: Property 'projectContext' does not exist on type 'Request<...>'
+     src/auth/rbac.ts:372:11 - error TS2339: Property 'projectContext' does not exist on type 'Request<...>'
+     src/auth/rbac.ts:414:11 - error TS2339: Property 'projectContext' does not exist on type 'Request<...>'
+     src/auth/routes.ts:113:16 - error TS2339: Property 'user' does not exist on type 'Request<...>'
+     src/auth/routes.ts:121:43 - error TS2339: Property 'user' does not exist on type 'Request<...>'
+     Found 11 errors in 3 files.
+     ```
+   - **Root cause note (not edited due to `T-007B` file-scope restriction):** Under pnpm's strict `node_modules` layout, `express-serve-static-core` is a transitive dependency not directly listed in `apps/api/package.json`, so `declare module "express-serve-static-core"` in `apps/api/src/auth/middleware.ts:8` fails to resolve. Augmenting `declare global { namespace Express { interface Request { ... } } }` or `declare module "express"` resolves cleanly against `@types/express`.
+
+3. **`pnpm --filter @apm/api exec vitest run src/db/client.test.ts src/auth/auth.test.ts`**
+   - **Exit code:** `0`
+   - **Observed output:**
+     ```text
+     ✓ src/db/client.test.ts (2 tests) 5ms
+     ✓ src/auth/auth.test.ts (23 tests) 208ms
+     Test Files  2 passed (2)
+          Tests  25 passed (25)
+     ```
+
+4. **`pnpm lint`**
+   - **Exit code:** `0`
+   - **Observed output:**
+     ```text
+     $ eslint .
+     ```
+
+5. **`pnpm format:check`**
+   - **Exit code:** `1`
+   - **Observed output:**
+     ```text
+     $ prettier --check .
+     Checking formatting...
+     [warn] apps/api/src/db/migrations/meta/_journal.json
+     [warn] apps/api/src/db/migrations/meta/0000_snapshot.json
+     [warn] Code style issues found in 2 files. Run Prettier with --write to fix.
+     ```
+   - **Note:** All `.ts` files and `apps/api/src/db/migrations/0000_rainy_red_wolf.sql` passed Prettier. Only the two Drizzle-generated metadata JSON files in `apps/api/src/db/migrations/meta/` were flagged because `.prettierignore` currently does not ignore `apps/api/src/db/migrations/meta` (or `apps/api/src/db/migrations`).
+
+---
+
+## Addendum: `T-007C` — Express `Request` Type Augmentation Fix & Full Verification
+
+- **Files Modified:**
+  - `apps/api/src/auth/middleware.ts` (lines 8–16): Replaced `declare module "express-serve-static-core"` with `declare global { // eslint-disable-next-line @typescript-eslint/no-namespace\n namespace Express { interface Request { user?: AuthUser; projectContext?: ProjectContext; } } }`.
+  - `.prettierignore` (updated by `master` to ignore `apps/api/src/db/migrations/meta`).
+
+### Exact Command Chain & Observed Outputs (`exit code 0`)
+
+Command run inside sandbox:
+```bash
+pnpm --filter @apm/api build && pnpm --filter @apm/api typecheck && pnpm --filter @apm/api exec vitest run src/db/client.test.ts src/auth/auth.test.ts && pnpm lint && pnpm format:check
+```
+
+- **Overall Exit Code:** `0`
+- **Observed Output:**
+  1. **`pnpm --filter @apm/api build` (`tsc -p tsconfig.json`):** exited `0` (clean emit, 0 errors).
+  2. **`pnpm --filter @apm/api typecheck` (`tsc -p tsconfig.json --noEmit`):** exited `0` (0 errors).
+  3. **`pnpm --filter @apm/api exec vitest run src/db/client.test.ts src/auth/auth.test.ts`:**
+     ```text
+     ✓ src/db/client.test.ts (2 tests) 5ms
+     ✓ src/auth/auth.test.ts (23 tests) 195ms
+
+     Test Files  2 passed (2)
+          Tests  25 passed (25)
+     ```
+  4. **`pnpm lint` (`eslint .`):** exited `0` (0 warnings/errors).
+  5. **`pnpm format:check` (`prettier --check .`):**
+     ```text
+     Checking formatting...
+     All matched files use Prettier code style!
+     ```

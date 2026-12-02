@@ -8,3 +8,4 @@ pnpm-lock.yaml
 .agent-ops
 .agents
 AGENTS.md
+apps/api/src/db/migrations/meta
