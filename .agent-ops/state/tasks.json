@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project": "CodeAlpha Task 3 — Collaborative Project Management Tool",
-  "phase": "phase-3-wave-1-db-auth",
+  "phase": "phase-3-wave-1-complete-awaiting-wave-2-approval",
   "tasks": [
     {
       "id": "T-000",
@@ -62,7 +62,7 @@
       "title": "Wave 1 shared auth, user, and project role contracts in @apm/contracts",
       "owner": "master",
       "wave": "wave-1",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": ["T-005"],
       "verification_report": ".agent-ops/reports/WAVE-1-VERIFICATION.md"
     },
@@ -89,16 +89,18 @@
       "title": "Wave 1 QA verification (migrations, seed, auth/refresh/CSRF, RBAC/IDOR security suite)",
       "owner": "qa-test-agent",
       "wave": "wave-1",
-      "status": "in_progress",
-      "depends_on": ["T-007", "T-008"]
+      "status": "done",
+      "depends_on": ["T-007", "T-008"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-009.md"
     },
     {
       "id": "T-010",
       "title": "Wave 1 diff review, integration merge, and verification gate report",
       "owner": "reviewer-integrator-agent",
       "wave": "wave-1",
-      "status": "pending",
-      "depends_on": ["T-007", "T-008", "T-009"]
+      "status": "done",
+      "depends_on": ["T-007", "T-008", "T-009"],
+      "verification_report": ".agent-ops/reports/WAVE-1-VERIFICATION.md"
     }
   ]
 }

@@ -120,3 +120,60 @@ Branch `agent/db-auth/T-007-csrf-cookie-fix` (`0c81fd0`) is `APPROVED` for merge
 1. `pnpm --filter @apm/api typecheck`
 2. `pnpm --filter @apm/api exec vitest run src/auth/auth.test.ts src/app.test.ts`
 3. `pnpm lint` & `pnpm format:check`
+
+
+---
+
+## Addendum: `T-007` Logout `204` Fix Review (`agent/db-auth/T-007-logout-204-fix` @ `2c18223`)
+
+- **Branch:** `agent/db-auth/T-007-logout-204-fix` (`2c18223`)
+- **Base:** `integration` (`29af12e`, merge-base `3916801`)
+- **Reviewer:** `reviewer-integrator-agent`
+- **Verdict:** `APPROVED`
+
+### Checked Files (`git diff --name-status integration...agent/db-auth/T-007-logout-204-fix`)
+1. `.agent-ops/handoffs/HANDOFF-T-007.md`
+2. `apps/api/src/auth/routes.ts`
+3. `apps/api/src/auth/auth.test.ts`
+
+### Findings
+1. **Path-Ownership & Overlap Compliance (`PASS`):**
+   - Verified via `git diff --name-status integration...agent/db-auth/T-007-logout-204-fix` against `.agent-ops/state/ownership.json`: only `apps/api/src/auth/routes.ts`, `apps/api/src/auth/auth.test.ts` (within `db-auth-agent` owned `apps/api/src/auth/**`), and `.agent-ops/handoffs/HANDOFF-T-007.md` were modified.
+   - Verified via `git diff --name-only 3916801..integration` vs `git diff --name-only 3916801..agent/db-auth/T-007-logout-204-fix`: zero file overlap with `T-009` (`29af12e`, which modified `.agent-ops/handoffs/HANDOFF-T-009.md`, `tests/api/auth.test.ts`, `tests/db/schema-seed.test.ts`, `tests/helpers/db.ts`, `tests/security/rbac-idor.test.ts`, and `tests/vitest.config.ts`).
+2. **Contract & Behavior Verification (`PASS`):**
+   - `apps/api/src/auth/routes.ts` (`POST /logout` handler, lines 97-109) keeps `verifyOriginAndCsrf`, executes `await logoutSession(readRefreshCookie(req))`, calls `clearAuthCookies(res)`, and returns `res.status(204).send()` (replacing `res.status(200).json({ data: { success: true } })`).
+   - `apps/api/src/auth/auth.test.ts` (lines 690-758) adds `describe("auth routes")` verifying `POST /api/v1/auth/logout` returns status `204`, calls `send(undefined)` without `json()`, and clears `apm_access`, `apm_refresh`, and `apm_csrf` cookies.
+3. **Code Quality Checks (`Prettier: PASS`, `ESLint: PASS`):**
+   - `git show "2c18223:apps/api/src/auth/routes.ts" | pnpm exec prettier --check --stdin-filepath apps/api/src/auth/routes.ts` -> `exit=0`
+   - `git show "2c18223:apps/api/src/auth/routes.ts" | pnpm exec eslint --stdin --stdin-filename apps/api/src/auth/routes.ts` -> `exit=0`
+   - `git show "2c18223:apps/api/src/auth/auth.test.ts" | pnpm exec prettier --check --stdin-filepath apps/api/src/auth/auth.test.ts` -> `exit=0`
+   - `git show "2c18223:apps/api/src/auth/auth.test.ts" | pnpm exec eslint --stdin --stdin-filename apps/api/src/auth/auth.test.ts` -> `exit=0`
+
+### Post-Merge Integration Verification Checklist
+Branch `agent/db-auth/T-007-logout-204-fix` (`2c18223`) is `APPROVED` for merge into `integration` upon explicit `master` authorization. After integration, run:
+1. `pnpm --filter @apm/api typecheck`
+2. `pnpm --filter @apm/api exec vitest run src/auth/auth.test.ts src/app.test.ts`
+3. `pnpm --filter @apm/tests test` (or `tests/api/auth.test.ts`)
+4. `pnpm lint` & `pnpm format:check`
+
+
+---
+
+## Addendum: `T-007` Comment Check Fix Review (`0001_plain_red_skull.sql`)
+
+- **Scope:** Working tree diff on `integration` (`apps/api/src/db/schema.ts`, `apps/api/src/db/migrations/0001_plain_red_skull.sql`, `apps/api/src/db/migrations/meta/`, `.agent-ops/handoffs/HANDOFF-T-007.md`)
+- **Reviewer:** `reviewer-integrator-agent`
+- **Verdict:** `APPROVED`
+
+### Findings
+1. **Path-Ownership Compliance (`PASS`):**
+   - All changed DB/migration files (`apps/api/src/db/schema.ts`, `apps/api/src/db/migrations/0001_plain_red_skull.sql`, `apps/api/src/db/migrations/meta/0001_snapshot.json`, `apps/api/src/db/migrations/meta/_journal.json`) fall strictly within `db-auth-agent` owned `apps/api/src/db/**` per `.agent-ops/state/ownership.json`, alongside `.agent-ops/handoffs/HANDOFF-T-007.md`.
+2. **Schema & SQL Migration Verification (`PASS`):**
+   - `apps/api/src/db/schema.ts` line 194 replaces `sql\`length(trim(${table.body})) > 0\`` with `sql\`${table.body} ~ '\\S'\`` on `comments_body_not_empty_check`.
+   - `apps/api/src/db/migrations/0001_plain_red_skull.sql` drops and re-adds the constraint with `CHECK ("comments"."body" ~ '\S')`, rejecting all whitespace-only bodies (including `\t`, `\n`, `\r`).
+   - `apps/api/src/db/migrations/meta/_journal.json` adds `idx: 1` (`0001_plain_red_skull`), and `diff -u` against `0000_snapshot.json` confirms `0001_snapshot.json` chains `prevId` cleanly with only `comments_body_not_empty_check` updated.
+3. **Verification Commands:**
+   - `pnpm exec eslint apps/api/src/db/schema.ts` -> `exit=0`.
+   - `pnpm exec prettier --check apps/api/src/db/schema.ts` -> `exit=0` (`All matched files use Prettier code style!`).
+   - `pnpm format:check` (`prettier --check .`) -> `exit=0` (`All matched files use Prettier code style!`). Note: running `prettier --check` with `0001_plain_red_skull.sql` explicitly on CLI exits `2` (`No parser could be inferred` for `.sql`).
+   - `pnpm --filter @apm/api typecheck` -> `exit=0`.

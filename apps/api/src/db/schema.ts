@@ -191,7 +191,7 @@ export const comments = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [
-    check("comments_body_not_empty_check", sql`length(trim(${table.body})) > 0`),
+    check("comments_body_not_empty_check", sql`${table.body} ~ '\\S'`),
     index("comments_task_created_idx").on(table.taskId, table.createdAt),
   ],
 );

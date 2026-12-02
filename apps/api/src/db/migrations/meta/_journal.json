@@ -8,6 +8,13 @@
       "when": 1796186821440,
       "tag": "0000_rainy_red_wolf",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796189888396,
+      "tag": "0001_plain_red_skull",
+      "breakpoints": true
     }
   ]
 }
