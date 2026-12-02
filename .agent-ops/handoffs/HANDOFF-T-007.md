@@ -263,3 +263,25 @@ pnpm --filter @apm/api build && pnpm --filter @apm/api typecheck && pnpm --filte
     - `OK apps/api/src/auth/tokens.ts (213 lines, maxLen=99)`
     - `OK apps/api/src/auth/auth.test.ts (688 lines, maxLen=100)`
 - **Follow-up on `integration` after merge:** Run `pnpm --filter @apm/api typecheck`, `pnpm --filter @apm/api exec vitest run src/auth/auth.test.ts src/app.test.ts`, `pnpm lint`, and `pnpm format:check`.
+
+---
+
+## Addendum: `T-007` Bug Fix — `POST /api/v1/auth/logout` `204 No Content`
+
+- **Branch:** `agent/db-auth/T-007-logout-204-fix` (branched from `integration` at `3916801`)
+- **Root Cause:** `apps/api/src/auth/routes.ts:104` returned `res.status(200).json({ data: { success: true } })` instead of `204 No Content` as specified in `.agent-ops/reports/PHASE-2-ARCHITECTURE-PROPOSAL.md:179`.
+- **Files Modified:**
+  1. `apps/api/src/auth/routes.ts`: Updated `POST /logout` handler to call `res.status(204).send()` after `await logoutSession(readRefreshCookie(req))` and `clearAuthCookies(res)`.
+  2. `apps/api/src/auth/auth.test.ts`: Added `auth routes` unit test verifying `POST /api/v1/auth/logout` returns status `204` with no body and clears `apm_access`, `apm_refresh`, and `apm_csrf` cookies.
+
+### Verification Output (`agent/db-auth/T-007-logout-204-fix`)
+
+Ran via temporary symlinks to `integration` `node_modules` / `packages/contracts/dist` (cleaned up on `EXIT` via `trap`; no symlinks committed):
+
+1. **`./apps/api/node_modules/.bin/tsc -p apps/api/tsconfig.json --noEmit`:** exited `0` (0 errors).
+2. **`(cd apps/api && ./node_modules/.bin/vitest run src/auth/auth.test.ts src/db/client.test.ts)`:** exited `0`
+   - `src/db/client.test.ts (2 tests)` passed
+   - `src/auth/auth.test.ts (26 tests)` passed (`28/28` total)
+   - Note: `src/app.test.ts` (Supertest HTTP socket tests) was not run in this sandboxed worktree (`connect EPERM 127.0.0.1` inside sandbox).
+3. **`./node_modules/.bin/eslint apps/api/src/auth/routes.ts apps/api/src/auth/auth.test.ts`:** exited `0` (0 errors/warnings).
+4. **`./node_modules/.bin/prettier --check apps/api/src/auth/routes.ts apps/api/src/auth/auth.test.ts .agent-ops/handoffs/HANDOFF-T-007.md`:** exited `0` (`All matched files use Prettier code style!`).
