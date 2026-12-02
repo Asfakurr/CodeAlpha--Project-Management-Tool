@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project": "CodeAlpha Task 3 — Collaborative Project Management Tool",
-  "phase": "phase-3-wave-1-complete-awaiting-wave-2-approval",
+  "phase": "phase-3-wave-2-rest-mvp",
   "tasks": [
     {
       "id": "T-000",
@@ -101,6 +101,51 @@
       "status": "done",
       "depends_on": ["T-007", "T-008", "T-009"],
       "verification_report": ".agent-ops/reports/WAVE-1-VERIFICATION.md"
+    },
+    {
+      "id": "T-011",
+      "title": "Wave 2 shared projects, boards, columns, tasks, and comments contracts in @apm/contracts",
+      "owner": "master",
+      "wave": "wave-2",
+      "status": "in_progress",
+      "depends_on": ["T-010"],
+      "verification_report": ".agent-ops/reports/WAVE-2-VERIFICATION.md"
+    },
+    {
+      "id": "T-012",
+      "title": "Wave 2 REST API modules (users, projects, memberships, boards/columns, tasks/assignments, comments) & module tests",
+      "owner": "backend-agent",
+      "wave": "wave-2",
+      "status": "in_progress",
+      "depends_on": ["T-011"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-012.md"
+    },
+    {
+      "id": "T-013",
+      "title": "Wave 2 MVP React UI (auth, projects, members/settings, Kanban board, deep-linked task detail modal, component tests)",
+      "owner": "frontend-agent",
+      "wave": "wave-2",
+      "status": "in_progress",
+      "depends_on": ["T-011"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-013.md"
+    },
+    {
+      "id": "T-014",
+      "title": "Wave 2 QA verification (API integration, RBAC/IDOR security suite, Playwright E2E flow)",
+      "owner": "qa-test-agent",
+      "wave": "wave-2",
+      "status": "pending",
+      "depends_on": ["T-012", "T-013"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-014.md"
+    },
+    {
+      "id": "T-015",
+      "title": "Wave 2 diff reviews, integration merges, live full verification, and verification gate report",
+      "owner": "reviewer-integrator-agent",
+      "wave": "wave-2",
+      "status": "pending",
+      "depends_on": ["T-012", "T-013", "T-014"],
+      "verification_report": ".agent-ops/reports/WAVE-2-VERIFICATION.md"
     }
   ]
 }
