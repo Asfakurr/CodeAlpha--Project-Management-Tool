@@ -84,3 +84,39 @@ Branch `agent/db-auth/T-007-wave1-db-auth` (`594388f`) is `APPROVED` for merge i
 2. `pnpm --filter @apm/api typecheck`
 3. `pnpm --filter @apm/api test`
 4. `pnpm lint` & `pnpm format:check`
+
+
+---
+
+## Addendum: `T-007` CSRF Cookie Fix Review (`agent/db-auth/T-007-csrf-cookie-fix` @ `0c81fd0`)
+
+- **Branch:** `agent/db-auth/T-007-csrf-cookie-fix` (`0c81fd0`)
+- **Base:** `integration` (`f1c61b6`)
+- **Reviewer:** `reviewer-integrator-agent`
+- **Verdict:** `APPROVED`
+
+### Checked Files (`git diff --name-status integration...agent/db-auth/T-007-csrf-cookie-fix`)
+1. `.agent-ops/handoffs/HANDOFF-T-007.md`
+2. `apps/api/src/auth/config.ts`
+3. `apps/api/src/auth/tokens.ts`
+4. `apps/api/src/auth/auth.test.ts`
+
+### Findings
+1. **Path-Ownership Compliance (`PASS`):** Only the 3 files inside `db-auth-agent` owned paths (`apps/api/src/auth/**`) plus `.agent-ops/handoffs/HANDOFF-T-007.md` were modified. Zero out-of-scope edits.
+2. **Security & Contract Verification (`PASS`):**
+   - `signAccessToken`, `verifyAccessToken`, `getAccessCookieOptions`, `getRefreshCookieOptions`, and `setAuthCookies` in `apps/api/src/auth/tokens.ts` still strictly default to `getAuthConfig()` (`AuthConfig`), enforcing `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` validation (including `>= 32` chars in `production`).
+   - `getCsrfCookieOptions`, `setCsrfCookie`, and `clearAuthCookies` now accept `CookieSettings = Pick<AuthConfig, "cookieSecure" | "jwtRefreshExpiresDays">` and default to `getCookieConfig()` (`apps/api/src/auth/config.ts`), decoupling `GET /api/v1/auth/csrf` and cookie clearing from JWT secret configuration while preserving `COOKIE_SECURE`, `JWT_REFRESH_EXPIRES_DAYS`, `CORS_ORIGIN`, `httpOnly`, `sameSite: "lax"`, and cookie `path` attributes (`/` and `/api/v1/auth`).
+   - `apps/api/src/auth/auth.test.ts` adds coverage for `getCookieConfig({})` and `getCsrfCookieOptions()` / `setCsrfCookie()` / `clearAuthCookies()` without `JWT_ACCESS_SECRET` or `JWT_REFRESH_SECRET` set in `process.env`.
+3. **Code Quality Checks (`Prettier: PASS`, `ESLint: PASS`):**
+   - `git show "0c81fd0:apps/api/src/auth/config.ts" | pnpm exec prettier --check --stdin-filepath apps/api/src/auth/config.ts` -> `exit=0`
+   - `git show "0c81fd0:apps/api/src/auth/config.ts" | pnpm exec eslint --stdin --stdin-filename apps/api/src/auth/config.ts` -> `exit=0`
+   - `git show "0c81fd0:apps/api/src/auth/tokens.ts" | pnpm exec prettier --check --stdin-filepath apps/api/src/auth/tokens.ts` -> `exit=0`
+   - `git show "0c81fd0:apps/api/src/auth/tokens.ts" | pnpm exec eslint --stdin --stdin-filename apps/api/src/auth/tokens.ts` -> `exit=0`
+   - `git show "0c81fd0:apps/api/src/auth/auth.test.ts" | pnpm exec prettier --check --stdin-filepath apps/api/src/auth/auth.test.ts` -> `exit=0`
+   - `git show "0c81fd0:apps/api/src/auth/auth.test.ts" | pnpm exec eslint --stdin --stdin-filename apps/api/src/auth/auth.test.ts` -> `exit=0`
+
+### Post-Merge Integration Verification Checklist
+Branch `agent/db-auth/T-007-csrf-cookie-fix` (`0c81fd0`) is `APPROVED` for merge into `integration` upon explicit `master` authorization. After integration, run:
+1. `pnpm --filter @apm/api typecheck`
+2. `pnpm --filter @apm/api exec vitest run src/auth/auth.test.ts src/app.test.ts`
+3. `pnpm lint` & `pnpm format:check`
