@@ -3,6 +3,8 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
+import { createAuthRouter, verifyOriginAndCsrf } from "./auth/index.js";
+import { checkDbHealth } from "./db/client.js";
 import { parseEnv } from "./lib/env.js";
 import { logger } from "./lib/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
@@ -14,8 +16,6 @@ export interface AppDependencies {
   checkDbHealth?: () => Promise<DbHealthStatus>;
   corsOrigin?: string;
 }
-
-const defaultCheckDbHealth = async (): Promise<DbHealthStatus> => "unconfigured";
 
 function resolveCorsOrigin(rawOrigin: string): string | string[] {
   const origins = rawOrigin
@@ -35,11 +35,11 @@ function resolveCorsOrigin(rawOrigin: string): string | string[] {
 }
 
 /**
- * Constructs and configures the Express application with Wave 0 middleware and health endpoint.
+ * Constructs and configures the Express application with Wave 0/1 middleware, health, and auth routes.
  */
 export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
-  const checkDbHealth = deps.checkDbHealth ?? defaultCheckDbHealth;
+  const resolveDbHealth = deps.checkDbHealth ?? checkDbHealth;
   const corsOrigin = deps.corsOrigin ?? parseEnv().CORS_ORIGIN;
 
   app.use(requestIdMiddleware);
@@ -53,10 +53,12 @@ export function createApp(deps: AppDependencies = {}): Express {
   app.use(express.json());
   app.use(cookieParser());
 
+  app.use("/api/v1", verifyOriginAndCsrf);
+
   app.get("/api/v1/health", async (_req, res) => {
     let db: DbHealthStatus;
     try {
-      db = await checkDbHealth();
+      db = await resolveDbHealth();
     } catch (err) {
       logger.error({ err }, "Database health check failed");
       db = "down";
@@ -69,6 +71,8 @@ export function createApp(deps: AppDependencies = {}): Express {
 
     res.status(db === "down" ? 503 : 200).json({ data });
   });
+
+  app.use("/api/v1/auth", createAuthRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
