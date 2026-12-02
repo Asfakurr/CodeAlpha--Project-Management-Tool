@@ -3,9 +3,12 @@ import { Pool } from "pg";
 import * as schema from "./schema.js";
 
 export type DbHealthStatus = "up" | "down" | "unconfigured";
+export type DbInstance = NodePgDatabase<typeof schema>;
+export type DbTransaction = Parameters<Parameters<DbInstance["transaction"]>[0]>[0];
+export type DbExecutor = DbInstance | DbTransaction;
 
 let pool: Pool | null = null;
-let db: NodePgDatabase<typeof schema> | null = null;
+let db: DbInstance | null = null;
 
 function getDatabaseUrl(): string | undefined {
   const url = process.env.DATABASE_URL?.trim();
@@ -35,12 +38,19 @@ export function getDbPool(): Pool {
 /**
  * Returns the lazily initialized Drizzle ORM instance bound to the schema.
  */
-export function getDb(): NodePgDatabase<typeof schema> {
+export function getDb(): DbInstance {
   if (!db) {
     db = drizzle(getDbPool(), { schema });
   }
 
   return db;
+}
+
+/**
+ * Executes a callback inside a PostgreSQL transaction bound to the Drizzle schema.
+ */
+export async function withTransaction<T>(fn: (tx: DbTransaction) => Promise<T>): Promise<T> {
+  return getDb().transaction(fn);
 }
 
 /**
