@@ -23,6 +23,7 @@ import {
   requireProjectRole,
   requireTaskDeletePermission,
 } from "./rbac.js";
+import { createAuthRouter } from "./routes.js";
 import {
   ACCESS_COOKIE_NAME,
   CSRF_COOKIE_NAME,
@@ -683,5 +684,75 @@ describe("RBAC policy helpers & middlewares", () => {
       nextDeleteComment,
     );
     expect(nextDeleteComment).toHaveBeenCalledWith();
+  });
+});
+
+describe("auth routes", () => {
+  it("POST /api/v1/auth/logout returns 204 with no body and clears auth cookies", async () => {
+    const router = createAuthRouter();
+    const { res, clearedCalls } = createMockResponse();
+    let statusCode: number | undefined;
+    let sentBody: unknown = Symbol("unsent");
+    let jsonBody: unknown = Symbol("unsent");
+
+    const routeRes = Object.assign(res, {
+      status(code: number) {
+        statusCode = code;
+        return routeRes;
+      },
+      send(body?: unknown) {
+        sentBody = body;
+        return routeRes;
+      },
+      json(body: unknown) {
+        jsonBody = body;
+        return routeRes;
+      },
+    }) as unknown as Response;
+
+    const req = Object.assign(
+      createMockRequest({
+        method: "POST",
+        originalUrl: "/api/v1/auth/logout",
+        path: "/logout",
+        headers: {
+          origin: "http://localhost:5173",
+          "x-csrf-token": "csrf-token",
+        },
+        cookies: {
+          [ACCESS_COOKIE_NAME]: "acc",
+          [CSRF_COOKIE_NAME]: "csrf-token",
+        },
+      }),
+      { url: "/logout" },
+    ) as unknown as Request;
+
+    await new Promise<void>((resolve, reject) => {
+      const next: NextFunction = (err?: unknown) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        resolve();
+      };
+
+      const origSend = routeRes.send.bind(routeRes);
+      routeRes.send = ((body?: unknown) => {
+        const result = origSend(body);
+        resolve();
+        return result;
+      }) as Response["send"];
+
+      router(req, routeRes, next);
+    });
+
+    expect(statusCode).toBe(204);
+    expect(sentBody).toBeUndefined();
+    expect(String(jsonBody)).toBe("Symbol(unsent)");
+    expect(clearedCalls.map((c) => c.name)).toEqual([
+      ACCESS_COOKIE_NAME,
+      REFRESH_COOKIE_NAME,
+      CSRF_COOKIE_NAME,
+    ]);
   });
 });

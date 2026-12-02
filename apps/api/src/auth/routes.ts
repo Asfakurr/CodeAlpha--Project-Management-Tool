@@ -101,7 +101,7 @@ export function createAuthRouter(): Router {
       try {
         await logoutSession(readRefreshCookie(req));
         clearAuthCookies(res);
-        res.status(200).json({ data: { success: true } });
+        res.status(204).send();
       } catch (err) {
         next(err);
       }
