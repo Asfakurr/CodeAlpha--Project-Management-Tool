@@ -1,4 +1,5 @@
 import { createApp } from "./app.js";
+import { closeDbPool } from "./db/client.js";
 import { parseEnv } from "./lib/env.js";
 import { logger } from "./lib/logger.js";
 
@@ -19,12 +20,26 @@ function shutdown(signal: NodeJS.Signals): void {
 
   logger.info({ signal }, "Shutting down API server");
   server.close((err) => {
-    if (err) {
-      logger.error({ err }, "Error during API server shutdown");
-      process.exit(1);
-    }
-    logger.info("API server closed cleanly");
-    process.exit(0);
+    void (async () => {
+      let exitCode = 0;
+
+      if (err) {
+        logger.error({ err }, "Error during API server shutdown");
+        exitCode = 1;
+      }
+
+      try {
+        await closeDbPool();
+      } catch (poolErr) {
+        logger.error({ err: poolErr }, "Error closing database connection pool");
+        exitCode = 1;
+      }
+
+      if (exitCode === 0) {
+        logger.info("API server closed cleanly");
+      }
+      process.exit(exitCode);
+    })();
   });
 }
 
