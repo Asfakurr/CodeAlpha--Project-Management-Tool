@@ -2,6 +2,10 @@ import { createApp } from "./app.js";
 import { closeDbPool } from "./db/client.js";
 import { parseEnv } from "./lib/env.js";
 import { logger } from "./lib/logger.js";
+import { Server } from "socket.io";
+import { createRealtimeGateway } from "./realtime/gateway.js";
+import { getAuthConfig } from "./auth/index.js";
+import { setRealtimeGateway } from "./realtime/index.js";
 
 const env = parseEnv();
 const app = createApp({ corsOrigin: env.CORS_ORIGIN });
@@ -9,6 +13,17 @@ const app = createApp({ corsOrigin: env.CORS_ORIGIN });
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, "API server listening");
 });
+
+const io = new Server(server, {
+  cors: {
+    origin: getAuthConfig().corsOrigins,
+    credentials: true,
+  },
+});
+
+const realtimeGateway = createRealtimeGateway({ io, authConfig: getAuthConfig() });
+setRealtimeGateway(realtimeGateway);
+realtimeGateway.setup(io);
 
 let isShuttingDown = false;
 

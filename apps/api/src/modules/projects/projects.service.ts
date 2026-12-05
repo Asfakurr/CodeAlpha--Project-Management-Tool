@@ -12,6 +12,8 @@ import {
 } from "@apm/contracts";
 import { withTransaction } from "../../db/client.js";
 import { AppError } from "../../lib/errors.js";
+import { realtimeGateway } from "../../realtime/index.js";
+import { createNotification } from "../notifications/notifications.service.js";
 import {
   countProjectOwners,
   createProjectWithDefaults,
@@ -100,11 +102,22 @@ export async function addMember(
     });
   }
 
-  return insertProjectMember({
+  const member = await insertProjectMember({
     projectId,
     userId: targetUser.id,
     role: input.role,
   });
+
+  const notification = await createNotification({
+    recipientId: member.userId,
+    projectId,
+    taskId: null,
+    type: "MEMBER_ADDED",
+    payload: { projectId, memberId: member.userId, role: member.role },
+  });
+  await realtimeGateway.emitNotificationCreated(notification);
+
+  return member;
 }
 
 export async function changeMemberRole(
@@ -170,4 +183,6 @@ export async function removeMember(input: {
 
     await removeProjectMemberAndAssignments(input.projectId, input.targetUserId, tx);
   });
+
+  await realtimeGateway.emitMemberRemoved(input.projectId, input.targetUserId);
 }

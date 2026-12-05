@@ -96,6 +96,7 @@ export function createTasksRouter(): Router {
       const task = await setTaskAssignees(
         String(req.params.taskId),
         req.projectContext!.projectId,
+        req.user!.id,
         req.body,
       );
       res.status(200).json({ data: { task } });

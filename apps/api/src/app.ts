@@ -21,6 +21,7 @@ import {
 import { createProjectsRouter } from "./modules/projects/projects.routes.js";
 import { createColumnTasksRouter, createTasksRouter } from "./modules/tasks/tasks.routes.js";
 import { createUsersRouter } from "./modules/users/users.routes.js";
+import { createNotificationsRouter } from "./modules/notifications/notifications.routes.js";
 
 export type DbHealthStatus = HealthResponse["db"];
 
@@ -94,6 +95,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   app.use("/api/v1/tasks", createTasksRouter());
   app.use("/api/v1/tasks", createTaskCommentsRouter());
   app.use("/api/v1/comments", createCommentsRouter());
+  app.use("/api/v1/notifications", createNotificationsRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

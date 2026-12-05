@@ -180,6 +180,17 @@ export async function findProjectMemberUserIds(
   return new Set(rows.map((r) => r.userId));
 }
 
+export async function listTaskAssigneeUserIds(
+  taskId: string,
+  executor: DbExecutor = getDb(),
+): Promise<string[]> {
+  const rows = await executor
+    .select({ userId: taskAssignments.userId })
+    .from(taskAssignments)
+    .where(eq(taskAssignments.taskId, taskId));
+  return rows.map((r) => r.userId);
+}
+
 export async function replaceTaskAssignments(
   taskId: string,
   userIds: string[],

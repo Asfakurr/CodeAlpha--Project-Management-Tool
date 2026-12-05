@@ -1,5 +1,14 @@
 import type { Comment, CreateCommentRequest, UpdateCommentRequest } from "@apm/contracts";
+import { eq } from "drizzle-orm";
+import { getDb } from "../../db/client.js";
 import { AppError } from "../../lib/errors.js";
+import { realtimeGateway } from "../../realtime/index.js";
+import {
+  createNotification,
+  selectCommentNotificationRecipients,
+} from "../notifications/notifications.service.js";
+import { listTaskAssigneeUserIds } from "../tasks/tasks.repository.js";
+import { tasks } from "../../db/schema.js";
 import {
   deleteCommentRow,
   insertComment,
@@ -16,11 +25,33 @@ export async function createComment(
   authorId: string,
   input: CreateCommentRequest,
 ): Promise<Comment> {
-  return insertComment({
+  const comment = await insertComment({
     taskId,
     authorId,
     body: input.body,
   });
+
+  const assigneeUserIds = await listTaskAssigneeUserIds(taskId);
+  const recipients = selectCommentNotificationRecipients(assigneeUserIds, authorId);
+  const taskRows = await getDb()
+    .select({ projectId: tasks.projectId })
+    .from(tasks)
+    .where(eq(tasks.id, taskId));
+  const projectId = taskRows[0]?.projectId ?? null;
+
+  for (const recipientId of recipients) {
+    const notification = await createNotification({
+      recipientId,
+      projectId,
+      taskId,
+      type: "COMMENT_ADDED",
+      payload: { taskId, commentId: comment.id, authorId },
+    });
+    await realtimeGateway.emitNotificationCreated(notification);
+  }
+
+  await realtimeGateway.emitCommentCreated(taskId, comment);
+  return comment;
 }
 
 export async function updateComment(

@@ -6,16 +6,20 @@ import {
   type TaskCard,
   type UpdateTaskRequest,
 } from "@apm/contracts";
+import { eq } from "drizzle-orm";
 import { withTransaction } from "../../db/client.js";
 import { AppError } from "../../lib/errors.js";
+import { realtimeGateway } from "../../realtime/index.js";
+import { createNotification } from "../notifications/notifications.service.js";
+import { tasks } from "../../db/schema.js";
 import {
-  deleteTaskRow,
   findColumnById,
   findProjectMemberUserIds,
   findTaskRowById,
   hydrateTaskRows,
   insertTask,
   listColumnTasks,
+  listTaskAssigneeUserIds,
   replaceTaskAssignments,
   updateTaskPlacement,
   updateTaskRow,
@@ -73,6 +77,7 @@ export async function createTask(
     if (!hydrated) {
       throw new Error("Failed to hydrate created task");
     }
+    await realtimeGateway.emitTaskCreated(hydrated);
     return hydrated;
   });
 }
@@ -111,9 +116,25 @@ export async function updateTask(taskId: string, input: UpdateTaskRequest): Prom
 }
 
 export async function deleteTask(taskId: string): Promise<void> {
-  const deleted = await deleteTaskRow(taskId);
-  if (!deleted) {
-    throw AppError.notFound("Task not found");
+  let boardId: string | null = null;
+
+  await withTransaction(async (tx) => {
+    const task = await findTaskRowById(taskId, tx);
+    if (!task) {
+      throw AppError.notFound("Task not found");
+    }
+
+    const column = await findColumnById(task.columnId, tx);
+    boardId = column?.boardId ?? null;
+
+    const deleted = await tx.delete(tasks).where(eq(tasks.id, taskId)).returning({ id: tasks.id });
+    if (deleted.length === 0) {
+      throw AppError.notFound("Task not found");
+    }
+  });
+
+  if (boardId) {
+    await realtimeGateway.emitTaskDeleted(taskId, boardId);
   }
 }
 
@@ -175,6 +196,8 @@ export async function moveTask(
     if (!hydrated) {
       throw AppError.notFound("Task not found");
     }
+
+    await realtimeGateway.emitTaskMoved(task.id, input.targetColumnId, input.position);
     return hydrated;
   });
 }
@@ -182,11 +205,12 @@ export async function moveTask(
 export async function setTaskAssignees(
   taskId: string,
   projectId: string,
+  actorUserId: string,
   input: SetTaskAssigneesRequest,
 ): Promise<TaskCard> {
   const uniqueUserIds = Array.from(new Set(input.userIds));
 
-  return withTransaction(async (tx) => {
+  const { task, newlyAssigned } = await withTransaction(async (tx) => {
     const task = await findTaskRowById(taskId, tx);
     if (!task) {
       throw AppError.notFound("Task not found");
@@ -205,11 +229,30 @@ export async function setTaskAssignees(
       }
     }
 
+    const currentAssigneeIds = await listTaskAssigneeUserIds(taskId, tx);
+    const assignedNow = uniqueUserIds.filter((id) => !currentAssigneeIds.includes(id));
+
     await replaceTaskAssignments(taskId, uniqueUserIds, tx);
     const [hydrated] = await hydrateTaskRows([task], tx);
     if (!hydrated) {
       throw AppError.notFound("Task not found");
     }
-    return hydrated;
+
+    return { task: hydrated, newlyAssigned: assignedNow };
   });
+
+  await realtimeGateway.emitTaskUpdated(task);
+
+  for (const userId of newlyAssigned) {
+    const notification = await createNotification({
+      recipientId: userId,
+      projectId,
+      taskId,
+      type: "TASK_ASSIGNED",
+      payload: { taskId, assigneeId: userId, assignedBy: actorUserId },
+    });
+    await realtimeGateway.emitNotificationCreated(notification);
+  }
+
+  return task;
 }
