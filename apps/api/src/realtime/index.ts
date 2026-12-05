@@ -33,6 +33,9 @@ export const realtimeGateway = {
   emitCommentCreated: async (taskId: string, comment: Comment): Promise<void> => {
     await activeGateway?.emitCommentCreated(taskId, comment);
   },
+  emitCommentDeleted: async (taskId: string, commentId: string): Promise<void> => {
+    await activeGateway?.emitCommentDeleted(taskId, commentId);
+  },
   emitNotificationCreated: async (notification: Notification): Promise<void> => {
     await activeGateway?.emitNotificationCreated(notification);
   },

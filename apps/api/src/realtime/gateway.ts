@@ -15,6 +15,7 @@ export interface RealtimeGateway {
   emitTaskMoved(taskId: string, columnId: string, position: number): Promise<void>;
   emitTaskDeleted(taskId: string, boardId: string): Promise<void>;
   emitCommentCreated(taskId: string, comment: Comment): Promise<void>;
+  emitCommentDeleted(taskId: string, commentId: string): Promise<void>;
   emitNotificationCreated(notification: Notification): Promise<void>;
   emitMemberRemoved(projectId: string, userId: string): Promise<void>;
 }
@@ -138,6 +139,18 @@ export function createRealtimeGateway(deps: {
       return;
     }
     io.to(boardRoom(boardId)).emit("comment:created", { type: "comment:created", comment });
+  }
+
+  async function emitCommentDeleted(taskId: string, commentId: string): Promise<void> {
+    const boardId = await boardIdFromTask(taskId);
+    if (!boardId) {
+      return;
+    }
+    io.to(boardRoom(boardId)).emit("comment:deleted", {
+      type: "comment:deleted",
+      taskId,
+      commentId,
+    });
   }
 
   async function emitNotificationCreated(notification: Notification): Promise<void> {
@@ -290,6 +303,8 @@ export function createRealtimeGateway(deps: {
       emitTaskDeleted(taskId, boardId),
     emitCommentCreated: (taskId: string, comment: Comment): Promise<void> =>
       emitCommentCreated(taskId, comment),
+    emitCommentDeleted: (taskId: string, commentId: string): Promise<void> =>
+      emitCommentDeleted(taskId, commentId),
     emitNotificationCreated: (notification: Notification): Promise<void> =>
       emitNotificationCreated(notification),
     emitMemberRemoved: (projectId: string, userId: string): Promise<void> =>

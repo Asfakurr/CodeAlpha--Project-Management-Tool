@@ -11,6 +11,7 @@ import { listTaskAssigneeUserIds } from "../tasks/tasks.repository.js";
 import { tasks } from "../../db/schema.js";
 import {
   deleteCommentRow,
+  findCommentById,
   insertComment,
   listTaskComments,
   updateCommentRow,
@@ -66,8 +67,15 @@ export async function updateComment(
 }
 
 export async function deleteComment(commentId: string): Promise<void> {
+  const comment = await findCommentById(commentId);
+  if (!comment) {
+    throw AppError.notFound("Comment not found");
+  }
+
   const deleted = await deleteCommentRow(commentId);
   if (!deleted) {
     throw AppError.notFound("Comment not found");
   }
+
+  await realtimeGateway.emitCommentDeleted(comment.taskId, comment.id);
 }
