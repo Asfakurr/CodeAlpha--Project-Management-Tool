@@ -9,6 +9,18 @@ import { parseEnv } from "./lib/env.js";
 import { logger } from "./lib/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { requestIdMiddleware } from "./middleware/requestId.js";
+import {
+  createBoardsRouter,
+  createColumnsRouter,
+  createProjectBoardsRouter,
+} from "./modules/boards/boards.routes.js";
+import {
+  createCommentsRouter,
+  createTaskCommentsRouter,
+} from "./modules/comments/comments.routes.js";
+import { createProjectsRouter } from "./modules/projects/projects.routes.js";
+import { createColumnTasksRouter, createTasksRouter } from "./modules/tasks/tasks.routes.js";
+import { createUsersRouter } from "./modules/users/users.routes.js";
 
 export type DbHealthStatus = HealthResponse["db"];
 
@@ -73,6 +85,15 @@ export function createApp(deps: AppDependencies = {}): Express {
   });
 
   app.use("/api/v1/auth", createAuthRouter());
+  app.use("/api/v1/users", createUsersRouter());
+  app.use("/api/v1/projects", createProjectsRouter());
+  app.use("/api/v1/projects", createProjectBoardsRouter());
+  app.use("/api/v1/boards", createBoardsRouter());
+  app.use("/api/v1/columns", createColumnsRouter());
+  app.use("/api/v1/columns", createColumnTasksRouter());
+  app.use("/api/v1/tasks", createTasksRouter());
+  app.use("/api/v1/tasks", createTaskCommentsRouter());
+  app.use("/api/v1/comments", createCommentsRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

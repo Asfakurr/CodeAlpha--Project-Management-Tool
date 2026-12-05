@@ -1,112 +1,190 @@
-import { ApiErrorBodySchema, ERROR_CODES, type ApiErrorBody } from "@apm/contracts";
+import {
+  ApiErrorBodySchema,
+  ERROR_CODES,
+  type ApiErrorBody,
+  type CsrfTokenResponse,
+} from "@apm/contracts";
 
-export type ApiErrorDetail = NonNullable<ApiErrorBody["error"]["details"]>[number];
-
-export interface ApiErrorOptions {
-  status: number;
-  code: string;
-  message: string;
-  details?: ApiErrorDetail[];
-  requestId?: string;
-}
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/+$/, "");
+const CSRF_COOKIE_NAME = "apm_csrf";
+const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export class ApiError extends Error {
-  readonly status: number;
-  readonly code: string;
-  readonly details?: ApiErrorDetail[];
-  readonly requestId?: string;
+  public readonly status: number;
+  public readonly code: string;
+  public readonly requestId?: string;
+  public readonly details?: ApiErrorBody["error"]["details"];
 
-  constructor(options: ApiErrorOptions) {
+  constructor(options: {
+    status: number;
+    code: string;
+    message: string;
+    requestId?: string;
+    details?: ApiErrorBody["error"]["details"];
+  }) {
     super(options.message);
     this.name = "ApiError";
     this.status = options.status;
     this.code = options.code;
-    this.details = options.details;
     this.requestId = options.requestId;
+    this.details = options.details;
   }
 }
 
-export interface ApiFetchOptions extends Omit<RequestInit, "body"> {
-  body?: unknown;
-}
-
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/+$/, "");
-
-function buildUrl(path: string): string {
-  if (/^https?:\/\//i.test(path)) {
-    return path;
+export function readCookie(name: string): string | null {
+  if (typeof document === "undefined") {
+    return null;
   }
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return `${API_BASE_URL}${normalizedPath}`;
-}
-
-function isBodyInitLike(value: unknown): value is BodyInit {
-  return (
-    typeof value === "string" ||
-    value instanceof FormData ||
-    value instanceof Blob ||
-    value instanceof URLSearchParams ||
-    value instanceof ArrayBuffer ||
-    ArrayBuffer.isView(value)
-  );
-}
-
-async function normalizeApiError(response: Response): Promise<ApiError> {
-  let rawBody: unknown;
-  try {
-    rawBody = await response.json();
-  } catch {
-    rawBody = null;
+  const prefix = `${encodeURIComponent(name)}=`;
+  const parts = document.cookie.split(";");
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(prefix)) {
+      return decodeURIComponent(trimmed.slice(prefix.length));
+    }
   }
+  return null;
+}
 
-  const parsed = ApiErrorBodySchema.safeParse(rawBody);
+export function normalizeApiError(
+  status: number,
+  body: unknown,
+  fallbackMessage: string,
+): ApiError {
+  const parsed = ApiErrorBodySchema.safeParse(body);
   if (parsed.success) {
     return new ApiError({
-      status: response.status,
+      status,
       code: parsed.data.error.code,
       message: parsed.data.error.message,
-      details: parsed.data.error.details,
       requestId: parsed.data.error.requestId,
+      details: parsed.data.error.details,
     });
   }
 
   return new ApiError({
-    status: response.status,
+    status,
     code: ERROR_CODES.INTERNAL_ERROR,
-    message: response.statusText || `Request failed with status ${response.status}`,
+    message: fallbackMessage,
   });
 }
 
-export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { body, headers: customHeaders, credentials, ...rest } = options;
-  const headers = new Headers(customHeaders);
+let inFlightCsrf: Promise<string | null> | null = null;
+let inFlightRefresh: Promise<boolean> | null = null;
 
-  let serializedBody: BodyInit | undefined;
-  if (body !== undefined) {
-    if (isBodyInitLike(body)) {
-      serializedBody = body;
-    } else {
-      serializedBody = JSON.stringify(body);
-      if (!headers.has("Content-Type")) {
-        headers.set("Content-Type", "application/json");
+async function ensureCsrfToken(): Promise<string | null> {
+  const existing = readCookie(CSRF_COOKIE_NAME);
+  if (existing) {
+    return existing;
+  }
+
+  if (!inFlightCsrf) {
+    inFlightCsrf = (async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/auth/csrf`, {
+          method: "GET",
+          credentials: "include",
+        });
+        if (!res.ok) {
+          return null;
+        }
+        const json = (await res.json()) as { data?: CsrfTokenResponse };
+        return readCookie(CSRF_COOKIE_NAME) ?? json.data?.csrfToken ?? null;
+      } catch {
+        return null;
+      } finally {
+        inFlightCsrf = null;
       }
+    })();
+  }
+
+  return inFlightCsrf;
+}
+
+async function refreshAuthSession(): Promise<boolean> {
+  if (!inFlightRefresh) {
+    inFlightRefresh = (async () => {
+      try {
+        const csrfToken = await ensureCsrfToken();
+        const headers = new Headers({
+          Accept: "application/json",
+        });
+        if (csrfToken) {
+          headers.set("x-csrf-token", csrfToken);
+        }
+        const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+          method: "POST",
+          credentials: "include",
+          headers,
+        });
+        return res.ok;
+      } catch {
+        return false;
+      } finally {
+        inFlightRefresh = null;
+      }
+    })();
+  }
+
+  return inFlightRefresh;
+}
+
+function shouldSkipRefresh(path: string): boolean {
+  return (
+    path.startsWith("/auth/login") ||
+    path.startsWith("/auth/register") ||
+    path.startsWith("/auth/refresh")
+  );
+}
+
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+  retryOnUnauthorized = true,
+): Promise<T> {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const method = (init.method ?? "GET").toUpperCase();
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  if (init.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  if (UNSAFE_METHODS.has(method)) {
+    const csrfToken = await ensureCsrfToken();
+    if (csrfToken) {
+      headers.set("x-csrf-token", csrfToken);
     }
   }
 
-  const response = await fetch(buildUrl(path), {
-    ...rest,
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+    ...init,
+    method,
+    credentials: "include",
     headers,
-    body: serializedBody,
-    credentials: credentials ?? "include",
   });
 
+  if (response.status === 401 && retryOnUnauthorized && !shouldSkipRefresh(normalizedPath)) {
+    const refreshed = await refreshAuthSession();
+    if (refreshed) {
+      return apiFetch<T>(normalizedPath, init, false);
+    }
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+  const body = contentType.includes("application/json") ? await response.json() : null;
+
   if (!response.ok) {
-    throw await normalizeApiError(response);
+    throw normalizeApiError(
+      response.status,
+      body,
+      response.statusText || `Request failed with status ${response.status}`,
+    );
   }
 
-  if (response.status === 204) {
-    return undefined as T;
+  if (body && typeof body === "object" && "data" in body) {
+    return (body as { data: T }).data;
   }
 
-  return (await response.json()) as T;
+  return body as T;
 }

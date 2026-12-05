@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("Wave 0 foundation home renders expected heading", async ({ page }) => {
+test("Unauthenticated home redirects to Wave 2 sign-in view", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "APM Tools — Wave 0 Foundation" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Sign in to apmTools" })).toBeVisible();
 });
