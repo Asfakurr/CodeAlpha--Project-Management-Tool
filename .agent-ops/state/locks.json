@@ -1,4 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "locks": []
+  "locks": [
+    {
+      "taskId": "T-016",
+      "resource": "packages/contracts/**",
+      "reason": "Approved Wave 3 contract-freeze exception for notification and realtime contracts"
+    }
+  ]
 }
