@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "status": "approved_phase_2",
+  "status": "active_phase_3",
   "approved_at": "2026-12-02",
-  "note": "Approved by Human in Phase 2 Architecture Approval for Phase 3 Wave 0+",
+  "note": "Approved by Human in Phase 2 Architecture Approval for Phase 3 Wave 0+; advanced to Wave 3 release review (T-020).",
   "roles": {
     "master": {
       "owned_paths": [

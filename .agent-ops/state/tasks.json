@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project": "CodeAlpha Task 3 — Collaborative Project Management Tool",
-  "phase": "phase-3-wave-2-complete-awaiting-wave-3-approval",
+  "phase": "phase-3-wave-3-complete-awaiting-release-approval",
   "tasks": [
     {
       "id": "T-000",
@@ -146,6 +146,51 @@
       "status": "done",
       "depends_on": ["T-012", "T-013", "T-014"],
       "verification_report": ".agent-ops/reports/WAVE-2-VERIFICATION.md"
+    },
+    {
+      "id": "T-016",
+      "title": "Wave 3 notification and realtime event contracts in @apm/contracts",
+      "owner": "master",
+      "wave": "wave-3",
+      "status": "done",
+      "depends_on": ["T-015"],
+      "verification_report": ".agent-ops/handoffs/HANDOFF-T-016.md"
+    },
+    {
+      "id": "T-017",
+      "title": "Wave 3 notifications REST module and Socket.IO realtime gateway",
+      "owner": "backend-agent",
+      "wave": "wave-3",
+      "status": "done",
+      "depends_on": ["T-016"],
+      "verification_report": ".agent-ops/handoffs/HANDOFF-T-017.md"
+    },
+    {
+      "id": "T-018",
+      "title": "Wave 3 frontend realtime bridge and notification UI",
+      "owner": "frontend-agent",
+      "wave": "wave-3",
+      "status": "done",
+      "depends_on": ["T-016"],
+      "verification_report": ".agent-ops/handoffs/HANDOFF-T-018.md"
+    },
+    {
+      "id": "T-019",
+      "title": "Wave 3 QA: realtime security/events, notifications REST, and E2E",
+      "owner": "qa-test-agent",
+      "wave": "wave-3",
+      "status": "done",
+      "depends_on": ["T-017", "T-018"],
+      "verification_report": ".agent-ops/reports/QA-T-019.md"
+    },
+    {
+      "id": "T-020",
+      "title": "Final review, pre-release defect fixes, integration verification, and release handoff",
+      "owner": "reviewer-integrator-agent",
+      "wave": "wave-3",
+      "status": "awaiting_release_approval",
+      "depends_on": ["T-019"],
+      "verification_report": ".agent-ops/reports/WAVE-3-VERIFICATION.md"
     }
   ]
 }
