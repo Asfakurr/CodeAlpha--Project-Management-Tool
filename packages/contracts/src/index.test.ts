@@ -201,7 +201,9 @@ describe("@apm/contracts Wave 3 notification and realtime schemas", () => {
       MarkNotificationReadRequestSchema.parse({ notificationId: SAMPLE_UUID }).notificationId,
     ).toBe(SAMPLE_UUID);
     expect(
-      MarkNotificationReadResponseSchema.parse({ ...notification, readAt: TIMESTAMP }).readAt,
+      MarkNotificationReadResponseSchema.parse({
+        notification: { ...notification, readAt: TIMESTAMP },
+      }).notification.readAt,
     ).toBe(TIMESTAMP);
     expect(MarkAllNotificationsReadRequestSchema.parse({})).toEqual({});
     expect(MarkAllNotificationsReadResponseSchema.parse({ unreadCount: 0 }).unreadCount).toBe(0);

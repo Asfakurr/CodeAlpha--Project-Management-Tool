@@ -68,24 +68,16 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
 
 /**
  * Authenticates a Socket.IO handshake using the `apm_access` HttpOnly cookie
- * and validates the `Origin` header (when present) against `CORS_ORIGIN`.
+ * and validates the `Origin` header against `CORS_ORIGIN`.
+ *
+ * Ordering is intentional: authentication (401) is checked before the origin
+ * allowlist (403) so unauthenticated handshakes never reveal origin policy.
+ * A missing `Origin` is rejected with 403 once credentials are present.
  */
 export async function verifySocketAuth(
   handshake: SocketHandshakeAuthInput,
   config?: AuthConfig,
 ): Promise<AuthUser> {
-  const origin = handshake.origin?.trim();
-  if (origin) {
-    const allowedOrigins = config ? config.corsOrigins : getCorsOrigins();
-    if (!allowedOrigins.includes(origin)) {
-      throw new AppError({
-        code: ERROR_CODES.FORBIDDEN,
-        statusCode: 403,
-        message: "WebSocket origin is not allowed",
-      });
-    }
-  }
-
   const cookieHeader = handshake.cookieHeader?.trim();
   if (!cookieHeader) {
     throw new AppError({
@@ -102,6 +94,16 @@ export async function verifySocketAuth(
       code: ERROR_CODES.UNAUTHENTICATED,
       statusCode: 401,
       message: "Authentication required",
+    });
+  }
+
+  const origin = handshake.origin?.trim();
+  const allowedOrigins = config ? config.corsOrigins : getCorsOrigins();
+  if (!origin || !allowedOrigins.includes(origin)) {
+    throw new AppError({
+      code: ERROR_CODES.FORBIDDEN,
+      statusCode: 403,
+      message: "WebSocket origin is not allowed",
     });
   }
 

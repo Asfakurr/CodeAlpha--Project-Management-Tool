@@ -29,7 +29,7 @@ export function NotificationsMenu() {
 
   const markReadMutation = useMutation({
     mutationFn: (notificationId: string) =>
-      apiFetch<Notification>(`/notifications/read`, {
+      apiFetch<{ notification: Notification }>(`/notifications/read`, {
         method: "POST",
         body: JSON.stringify({ notificationId }),
       }),

@@ -50,7 +50,7 @@ export async function createTask(
   actorUserId: string,
   input: CreateTaskRequest,
 ): Promise<TaskCard> {
-  return withTransaction(async (tx) => {
+  const hydrated = await withTransaction(async (tx) => {
     const column = await findColumnById(columnId, tx);
     if (!column || column.projectId !== projectId) {
       throw AppError.notFound("Column not found");
@@ -73,13 +73,16 @@ export async function createTask(
       tx,
     );
 
-    const [hydrated] = await hydrateTaskRows([row], tx);
-    if (!hydrated) {
+    const [created] = await hydrateTaskRows([row], tx);
+    if (!created) {
       throw new Error("Failed to hydrate created task");
     }
-    await realtimeGateway.emitTaskCreated(hydrated);
-    return hydrated;
+    return created;
   });
+
+  // ADR-005: broadcast only after the transaction has committed successfully.
+  await realtimeGateway.emitTaskCreated(hydrated);
+  return hydrated;
 }
 
 export async function getTaskById(taskId: string): Promise<TaskCard> {
@@ -112,6 +115,9 @@ export async function updateTask(taskId: string, input: UpdateTaskRequest): Prom
   if (!hydrated) {
     throw AppError.notFound("Task not found");
   }
+
+  // ADR-005: broadcast the updated card after the write has succeeded.
+  await realtimeGateway.emitTaskUpdated(hydrated);
   return hydrated;
 }
 
@@ -143,7 +149,7 @@ export async function moveTask(
   projectId: string,
   input: MoveTaskRequest,
 ): Promise<TaskCard> {
-  return withTransaction(async (tx) => {
+  const hydrated = await withTransaction(async (tx) => {
     const task = await findTaskRowById(taskId, tx);
     if (!task) {
       throw AppError.notFound("Task not found");
@@ -192,14 +198,16 @@ export async function moveTask(
     if (!refreshed) {
       throw AppError.notFound("Task not found");
     }
-    const [hydrated] = await hydrateTaskRows([refreshed], tx);
-    if (!hydrated) {
+    const [moved] = await hydrateTaskRows([refreshed], tx);
+    if (!moved) {
       throw AppError.notFound("Task not found");
     }
-
-    await realtimeGateway.emitTaskMoved(task.id, input.targetColumnId, input.position);
-    return hydrated;
+    return moved;
   });
+
+  // ADR-005: broadcast only after the placement transaction has committed.
+  await realtimeGateway.emitTaskMoved(taskId, input.targetColumnId, input.position);
+  return hydrated;
 }
 
 export async function setTaskAssignees(
