@@ -1,32 +1,98 @@
 {
   "schema_version": "1.0.0",
-  "status": "pending_phase_2_architecture",
-  "note": "Exact application directories are intentionally unassigned until Phase 2 human-approved architecture.",
+  "status": "active_phase_3",
+  "approved_at": "2026-12-02",
+  "note": "Approved by Human in Phase 2 Architecture Approval for Phase 3 Wave 0+; advanced to Wave 3 release review (T-020).",
   "roles": {
     "master": {
-      "owned_paths": [".agent-ops/**"],
+      "owned_paths": [
+        ".agent-ops/**",
+        "package.json",
+        "pnpm-workspace.yaml",
+        "pnpm-lock.yaml",
+        "tsconfig.base.json",
+        "eslint.config.mjs",
+        ".prettierrc",
+        ".prettierignore",
+        ".gitignore",
+        ".env.example",
+        "docker-compose.yml",
+        "docker/**",
+        "packages/contracts/**"
+      ],
       "forbidden_paths": []
     },
     "db-auth-agent": {
-      "owned_paths": [],
-      "status": "TBD_PHASE_2"
+      "owned_paths": [
+        "apps/api/drizzle.config.ts",
+        "apps/api/src/db/**",
+        "apps/api/src/auth/**"
+      ],
+      "forbidden_paths": [
+        "apps/web/**",
+        "apps/api/src/modules/**",
+        "pnpm-lock.yaml"
+      ],
+      "status": "ACTIVE"
     },
     "backend-agent": {
-      "owned_paths": [],
-      "status": "TBD_PHASE_2"
+      "owned_paths": [
+        "apps/api/package.json",
+        "apps/api/tsconfig.json",
+        "apps/api/vitest.config.ts",
+        "apps/api/src/app.ts",
+        "apps/api/src/server.ts",
+        "apps/api/src/modules/**",
+        "apps/api/src/middleware/**",
+        "apps/api/src/realtime/**",
+        "apps/api/src/lib/**"
+      ],
+      "forbidden_paths": [
+        "apps/api/src/db/**",
+        "apps/api/src/auth/**",
+        "apps/web/**",
+        "pnpm-lock.yaml"
+      ],
+      "status": "ACTIVE"
     },
     "frontend-agent": {
-      "owned_paths": [],
-      "status": "TBD_PHASE_2"
+      "owned_paths": [
+        "apps/web/**"
+      ],
+      "forbidden_paths": [
+        "apps/api/**",
+        "packages/contracts/**",
+        "pnpm-lock.yaml"
+      ],
+      "status": "ACTIVE"
     },
     "qa-test-agent": {
-      "owned_paths": [".agent-ops/reports/QA-*.md"],
-      "app_test_paths": "TBD_PHASE_2",
-      "forbidden_domains": ["production_application_code"]
+      "owned_paths": [
+        "tests/**",
+        ".agent-ops/reports/QA-*.md"
+      ],
+      "forbidden_domains": [
+        "production_application_code"
+      ],
+      "forbidden_paths": [
+        "apps/**",
+        "packages/**"
+      ],
+      "status": "ACTIVE"
     },
     "reviewer-integrator-agent": {
-      "owned_paths": [".agent-ops/reports/REVIEW-*.md"],
-      "forbidden_domains": ["feature_authoring"]
+      "owned_paths": [
+        ".agent-ops/reports/REVIEW-*.md"
+      ],
+      "forbidden_domains": [
+        "feature_authoring"
+      ],
+      "forbidden_paths": [
+        "apps/**",
+        "packages/**",
+        "tests/**"
+      ],
+      "status": "ACTIVE"
     }
   }
 }

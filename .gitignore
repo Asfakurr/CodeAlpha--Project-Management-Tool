@@ -9,6 +9,21 @@
 .DS_Store
 Thumbs.db
 
+# Node / pnpm / build artifacts
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Test & QA outputs
+playwright-report/
+test-results/
+
+# Local subagent / git worktrees
+.worktrees/
+
 # High-churn local hook audit logs (keep directory via .gitkeep)
 .agent-ops/audit/*.jsonl
 

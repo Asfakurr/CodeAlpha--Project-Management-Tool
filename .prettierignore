@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+.agent-ops
+.agents
+AGENTS.md
+apps/api/src/db/migrations/meta

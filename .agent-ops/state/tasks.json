@@ -1,6 +1,196 @@
 {
   "schema_version": "1.0.0",
   "project": "CodeAlpha Task 3 — Collaborative Project Management Tool",
-  "phase": "phase-1-agentic-infrastructure",
-  "tasks": []
+  "phase": "phase-3-wave-3-complete-awaiting-release-approval",
+  "tasks": [
+    {
+      "id": "T-000",
+      "title": "Wave 0 monorepo bootstrap, Docker Compose Postgres 16, contracts stub, and centralized deps",
+      "owner": "master",
+      "wave": "wave-0",
+      "status": "done",
+      "depends_on": [],
+      "verification_report": ".agent-ops/reports/WAVE-0-VERIFICATION.md"
+    },
+    {
+      "id": "T-001",
+      "title": "Wave 0 DB & Auth foundation scaffolding (Drizzle config, db client, auth module stubs)",
+      "owner": "db-auth-agent",
+      "wave": "wave-0",
+      "status": "done",
+      "depends_on": ["T-000"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-001.md"
+    },
+    {
+      "id": "T-002",
+      "title": "Wave 0 Express 5 backend scaffolding (app factory, server, middleware, /api/v1/health)",
+      "owner": "backend-agent",
+      "wave": "wave-0",
+      "status": "done",
+      "depends_on": ["T-000"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-002.md"
+    },
+    {
+      "id": "T-003",
+      "title": "Wave 0 Vite + React + Tailwind + Router + QueryClient frontend scaffolding",
+      "owner": "frontend-agent",
+      "wave": "wave-0",
+      "status": "done",
+      "depends_on": ["T-000"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-003.md"
+    },
+    {
+      "id": "T-004",
+      "title": "Wave 0 QA test runner & tooling scaffolding (Vitest + Playwright + smoke checks)",
+      "owner": "qa-test-agent",
+      "wave": "wave-0",
+      "status": "done",
+      "depends_on": ["T-000", "T-001", "T-002", "T-003"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-004.md"
+    },
+    {
+      "id": "T-005",
+      "title": "Wave 0 diff review, integration merge, and verification gate report",
+      "owner": "reviewer-integrator-agent",
+      "wave": "wave-0",
+      "status": "done",
+      "depends_on": ["T-001", "T-002", "T-003", "T-004"],
+      "verification_report": ".agent-ops/reports/WAVE-0-VERIFICATION.md"
+    },
+    {
+      "id": "T-006",
+      "title": "Wave 1 shared auth, user, and project role contracts in @apm/contracts",
+      "owner": "master",
+      "wave": "wave-1",
+      "status": "done",
+      "depends_on": ["T-005"],
+      "verification_report": ".agent-ops/reports/WAVE-1-VERIFICATION.md"
+    },
+    {
+      "id": "T-007",
+      "title": "Wave 1 Drizzle PostgreSQL schema (10 entities), SQL migrations, seed, Auth & OWNER/MEMBER RBAC",
+      "owner": "db-auth-agent",
+      "wave": "wave-1",
+      "status": "done",
+      "depends_on": ["T-006"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-007.md"
+    },
+    {
+      "id": "T-008",
+      "title": "Wave 1 Express app wiring (mount /api/v1/auth, live checkDbHealth, graceful pool shutdown)",
+      "owner": "backend-agent",
+      "wave": "wave-1",
+      "status": "done",
+      "depends_on": ["T-007"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-008.md"
+    },
+    {
+      "id": "T-009",
+      "title": "Wave 1 QA verification (migrations, seed, auth/refresh/CSRF, RBAC/IDOR security suite)",
+      "owner": "qa-test-agent",
+      "wave": "wave-1",
+      "status": "done",
+      "depends_on": ["T-007", "T-008"],
+      "verification_report": ".agent-ops/reports/REVIEW-T-009.md"
+    },
+    {
+      "id": "T-010",
+      "title": "Wave 1 diff review, integration merge, and verification gate report",
+      "owner": "reviewer-integrator-agent",
+      "wave": "wave-1",
+      "status": "done",
+      "depends_on": ["T-007", "T-008", "T-009"],
+      "verification_report": ".agent-ops/reports/WAVE-1-VERIFICATION.md"
+    },
+    {
+      "id": "T-011",
+      "title": "Wave 2 shared projects, boards, columns, tasks, and comments contracts in @apm/contracts",
+      "owner": "master",
+      "wave": "wave-2",
+      "status": "done",
+      "depends_on": ["T-010"],
+      "verification_report": ".agent-ops/reports/WAVE-2-VERIFICATION.md"
+    },
+    {
+      "id": "T-012",
+      "title": "Wave 2 REST API modules (users, projects, memberships, boards/columns, tasks/assignments, comments) & module tests",
+      "owner": "backend-agent",
+      "wave": "wave-2",
+      "status": "done",
+      "depends_on": ["T-011"],
+      "verification_report": ".agent-ops/reports/WAVE-2-VERIFICATION.md"
+    },
+    {
+      "id": "T-013",
+      "title": "Wave 2 MVP React UI (auth, projects, members/settings, Kanban board, deep-linked task detail modal, component tests)",
+      "owner": "frontend-agent",
+      "wave": "wave-2",
+      "status": "done",
+      "depends_on": ["T-011"],
+      "verification_report": ".agent-ops/reports/WAVE-2-VERIFICATION.md"
+    },
+    {
+      "id": "T-014",
+      "title": "Wave 2 QA verification (API integration, RBAC/IDOR security suite, Playwright E2E flow)",
+      "owner": "qa-test-agent",
+      "wave": "wave-2",
+      "status": "done",
+      "depends_on": ["T-012", "T-013"],
+      "verification_report": ".agent-ops/reports/WAVE-2-VERIFICATION.md"
+    },
+    {
+      "id": "T-015",
+      "title": "Wave 2 diff reviews, integration merges, live full verification, and verification gate report",
+      "owner": "reviewer-integrator-agent",
+      "wave": "wave-2",
+      "status": "done",
+      "depends_on": ["T-012", "T-013", "T-014"],
+      "verification_report": ".agent-ops/reports/WAVE-2-VERIFICATION.md"
+    },
+    {
+      "id": "T-016",
+      "title": "Wave 3 notification and realtime event contracts in @apm/contracts",
+      "owner": "master",
+      "wave": "wave-3",
+      "status": "done",
+      "depends_on": ["T-015"],
+      "verification_report": ".agent-ops/handoffs/HANDOFF-T-016.md"
+    },
+    {
+      "id": "T-017",
+      "title": "Wave 3 notifications REST module and Socket.IO realtime gateway",
+      "owner": "backend-agent",
+      "wave": "wave-3",
+      "status": "done",
+      "depends_on": ["T-016"],
+      "verification_report": ".agent-ops/handoffs/HANDOFF-T-017.md"
+    },
+    {
+      "id": "T-018",
+      "title": "Wave 3 frontend realtime bridge and notification UI",
+      "owner": "frontend-agent",
+      "wave": "wave-3",
+      "status": "done",
+      "depends_on": ["T-016"],
+      "verification_report": ".agent-ops/handoffs/HANDOFF-T-018.md"
+    },
+    {
+      "id": "T-019",
+      "title": "Wave 3 QA: realtime security/events, notifications REST, and E2E",
+      "owner": "qa-test-agent",
+      "wave": "wave-3",
+      "status": "done",
+      "depends_on": ["T-017", "T-018"],
+      "verification_report": ".agent-ops/reports/QA-T-019.md"
+    },
+    {
+      "id": "T-020",
+      "title": "Final review, pre-release defect fixes, integration verification, and release handoff",
+      "owner": "reviewer-integrator-agent",
+      "wave": "wave-3",
+      "status": "awaiting_release_approval",
+      "depends_on": ["T-019"],
+      "verification_report": ".agent-ops/reports/WAVE-3-VERIFICATION.md"
+    }
+  ]
 }
