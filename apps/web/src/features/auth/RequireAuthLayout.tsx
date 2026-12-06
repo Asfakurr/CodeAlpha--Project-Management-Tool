@@ -1,5 +1,6 @@
 import { FolderKanban, LogOut } from "lucide-react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+import { NotificationsMenu } from "../../features/notifications/NotificationsMenu";
 import { useAuth } from "./AuthContext";
 
 export function RequireAuthLayout() {
@@ -40,6 +41,7 @@ export function RequireAuthLayout() {
             </nav>
           </div>
           <div className="flex items-center gap-4">
+            <NotificationsMenu />
             <div className="text-right text-xs sm:text-sm">
               <p className="font-medium text-slate-800">{user.name}</p>
               <p className="hidden text-xs text-slate-500 sm:block">{user.email}</p>

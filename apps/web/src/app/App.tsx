@@ -9,6 +9,8 @@ import { TaskDetailModal } from "../features/boards/TaskDetailModal";
 import { ProjectRedirectPage } from "../features/projects/ProjectRedirectPage";
 import { ProjectSettingsPage } from "../features/projects/ProjectSettingsPage";
 import { ProjectsPage } from "../features/projects/ProjectsPage";
+import { RealtimeProvider } from "../lib/realtime/RealtimeProvider";
+import { ToastProvider } from "../lib/toast/ToastProvider";
 import { queryClient } from "../lib/queryClient";
 
 function NotFoundFallback() {
@@ -30,26 +32,30 @@ function NotFoundFallback() {
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Navigate to="/projects" replace />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <RealtimeProvider>
+              <Routes>
+                <Route path="/" element={<Navigate to="/projects" replace />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
 
-            <Route element={<RequireAuthLayout />}>
-              <Route path="/projects" element={<ProjectsPage />} />
-              <Route path="/projects/:projectId" element={<ProjectRedirectPage />} />
-              <Route path="/projects/:projectId/settings" element={<ProjectSettingsPage />} />
-              <Route path="/projects/:projectId/boards/:boardId" element={<BoardPage />}>
-                <Route path="tasks/:taskId" element={<TaskDetailModal />} />
-              </Route>
-            </Route>
+                <Route element={<RequireAuthLayout />}>
+                  <Route path="/projects" element={<ProjectsPage />} />
+                  <Route path="/projects/:projectId" element={<ProjectRedirectPage />} />
+                  <Route path="/projects/:projectId/settings" element={<ProjectSettingsPage />} />
+                  <Route path="/projects/:projectId/boards/:boardId" element={<BoardPage />}>
+                    <Route path="tasks/:taskId" element={<TaskDetailModal />} />
+                  </Route>
+                </Route>
 
-            <Route path="*" element={<NotFoundFallback />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+                <Route path="*" element={<NotFoundFallback />} />
+              </Routes>
+            </RealtimeProvider>
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
     </QueryClientProvider>
   );
 }

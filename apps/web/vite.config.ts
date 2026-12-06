@@ -10,6 +10,11 @@ export default {
         target: "http://localhost:4001",
         changeOrigin: true,
       },
+      "/socket.io": {
+        target: "http://localhost:4001",
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
 };
