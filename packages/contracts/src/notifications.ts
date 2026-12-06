@@ -28,7 +28,9 @@ export const MarkNotificationReadRequestSchema = z.object({
 });
 export type MarkNotificationReadRequest = z.infer<typeof MarkNotificationReadRequestSchema>;
 
-export const MarkNotificationReadResponseSchema = NotificationSchema;
+export const MarkNotificationReadResponseSchema = z.object({
+  notification: NotificationSchema,
+});
 export type MarkNotificationReadResponse = z.infer<typeof MarkNotificationReadResponseSchema>;
 
 export const MarkAllNotificationsReadRequestSchema = z.object({});

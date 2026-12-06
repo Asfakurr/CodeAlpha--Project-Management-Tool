@@ -190,6 +190,14 @@ export function createRealtimeGateway(deps: {
           socket.join(personalRoom(user.id));
           next();
         } catch (err) {
+          // Socket.IO only serializes `message` and `data` to the client, so attach
+          // the structured AppError code/status for machine-readable connect_error.
+          if (err instanceof AppError) {
+            (err as AppError & { data?: { code: string; statusCode: number } }).data = {
+              code: err.code,
+              statusCode: err.statusCode,
+            };
+          }
           next(err as Error);
         }
       });

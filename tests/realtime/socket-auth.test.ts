@@ -1,7 +1,6 @@
 import type { Server as SocketIOServer } from "socket.io";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { io, type Socket as SocketIOClient } from "socket.io-client";
-import { AppError } from "../../apps/api/src/lib/errors.js";
 import {
   signAccessToken,
   verifySocketAuth,
@@ -120,9 +119,11 @@ describe("T-019 realtime socket authentication (live + unit)", () => {
     });
 
     const err = await waitForConnectError(socket);
-    expect(err).toBeInstanceOf(AppError);
-    expect((err as AppError).statusCode).toBe(403);
-    expect((err as AppError).code).toBe("FORBIDDEN");
+    expect(err.message).toBe("WebSocket origin is not allowed");
+    expect((err as Error & { data?: { code?: string; statusCode?: number } }).data).toMatchObject({
+      code: "FORBIDDEN",
+      statusCode: 403,
+    });
     socket.close();
   });
 
