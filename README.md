@@ -2,9 +2,11 @@
 
 A full-stack project management application built for my CodeAlpha internship.
 
+[![Release](https://img.shields.io/github/v/release/Asfakurr/CodeAlpha--Project-Management-Tool?display_name=tag&sort=semver)](https://github.com/Asfakurr/CodeAlpha--Project-Management-Tool/releases/tag/v1.0.0)
+
 The application allows users to create projects, manage Kanban boards, assign tasks, add comments, receive notifications, and see updates in real time.
 
-## Features
+## Highlights
 
 - User registration and login
 - Project creation and member management
@@ -27,7 +29,7 @@ The application allows users to create projects, manage Kanban boards, assign ta
 - **Testing:** Vitest, Playwright
 - **Package Manager:** pnpm
 
-## Project Structure
+## Architecture
 
 ```text
 apps/
@@ -178,7 +180,9 @@ pnpm --filter @apm/api db:migrate
 
 ## Release
 
-**v1.0.0** — CodeAlpha Internship Task 3
+**v1.0.0 — CodeAlpha Internship Task 3**
+
+[View the v1.0.0 release](https://github.com/Asfakurr/CodeAlpha--Project-Management-Tool/releases/tag/v1.0.0)
 
 The release includes the completed project management features, real-time updates, notification system, security checks, automated tests, and Playwright end-to-end tests.
 
