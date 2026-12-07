@@ -42,15 +42,19 @@ tests/                   # Integration and end-to-end tests
 
 ## Requirements
 
+Before running the project, make sure you have:
+
 - Node.js 22+
 - pnpm 12+
 - Docker
 
 ## Setup
 
-Install the dependencies:
+Clone the repository and install the dependencies:
 
 ```bash
+git clone https://github.com/Asfakurr/CodeAlpha--Project-Management-Tool.git
+cd CodeAlpha--Project-Management-Tool
 pnpm install
 ```
 
@@ -74,13 +78,13 @@ Run the database migrations:
 pnpm --filter @apm/api db:migrate
 ```
 
-Optional: populate the database with local demo data:
+The project also includes seed data for local development. If you want to populate the database with demo data:
 
 ```bash
 pnpm --filter @apm/api exec tsx src/db/seed.ts
 ```
 
-The seed script creates demo users and project data for local development.
+The seed script creates local demo users and project data. Check the seed file for the current demo credentials rather than storing passwords in this README.
 
 ## Running the Application
 
@@ -103,7 +107,7 @@ By default:
 
 ## Testing
 
-Run the automated test suite:
+Run the full automated test suite:
 
 ```bash
 pnpm test
@@ -119,6 +123,8 @@ pnpm format:check
 ```
 
 ### End-to-End Tests
+
+The Playwright tests currently require the application servers to be running manually.
 
 Start the API:
 
@@ -174,7 +180,7 @@ pnpm --filter @apm/api db:migrate
 
 **v1.0.0** — CodeAlpha Internship Task 3
 
-The project includes project management, Kanban boards, task assignment, comments, notifications, real-time updates, security checks, and automated testing.
+The release includes the completed project management features, real-time updates, notification system, security checks, automated tests, and Playwright end-to-end tests.
 
 ## Internship
 
