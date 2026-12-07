@@ -1,106 +1,181 @@
-# apmTools — Collaborative Project Management Tool
+# Project Management Tool
 
-CodeAlpha Internship Task 3. A full-stack project management app with projects, boards,
-Kanban columns, tasks, assignments, comments, in-app notifications, and real-time updates.
+A full-stack project management application built for my CodeAlpha internship.
 
-> **Governance:** this repository is developed by a multi-agent team coordinated by
-> `AGENTS.md` and `.agent-ops/`. See `AGENTS.md` for role boundaries and approval gates.
+The application allows users to create projects, manage Kanban boards, assign tasks, add comments, receive notifications, and see updates in real time.
 
-## Stack
+## Features
 
-- **Monorepo:** pnpm workspaces
-- **Backend:** Node.js 22+, Express 5, TypeScript, Drizzle ORM, PostgreSQL 16, Socket.IO
-- **Frontend:** React 19, Vite, React Router, TanStack Query, Tailwind CSS
-- **Contracts:** Zod schemas shared by API and web (`@apm/contracts`)
-- **Testing:** Vitest (unit/integration) + Playwright (E2E)
+- User registration and login
+- Project creation and member management
+- Kanban boards and columns
+- Task creation, editing, assignment, and movement
+- Task comments
+- In-app notifications
+- Real-time updates with Socket.IO
+- Role-based access control
+- API and frontend validation
+- Automated unit, integration, and end-to-end testing
 
-## Layout
+## Tech Stack
 
+- **Frontend:** React, Vite, React Router, TanStack Query, Tailwind CSS
+- **Backend:** Node.js, Express, TypeScript
+- **Database:** PostgreSQL, Drizzle ORM
+- **Realtime:** Socket.IO
+- **Validation:** Zod
+- **Testing:** Vitest, Playwright
+- **Package Manager:** pnpm
+
+## Project Structure
+
+```text
+apps/
+├── api/                 # Backend API and Socket.IO server
+└── web/                 # React frontend
+
+packages/
+└── contracts/           # Shared Zod schemas and API types
+
+tests/                   # Integration and end-to-end tests
 ```
-apps/api        Express API + Socket.IO realtime gateway
-apps/web        React SPA
-packages/contracts  Shared Zod schemas and types
-tests           Cross-app integration, realtime, security, and E2E suites
-.agent-ops      Task registry, locks, ADRs, handoffs, reports, comms
-```
 
-## Prerequisites
+## Requirements
 
-- Node.js `>= 22.12`
-- pnpm `12.x`
-- Docker (for PostgreSQL 16 on host port `5433`)
+- Node.js 22+
+- pnpm 12+
+- Docker
 
 ## Setup
 
+Install the dependencies:
+
 ```bash
-pnpm install --frozen-lockfile
-cp .env.example .env          # fill in 32+ char JWT secrets
-pnpm db:up                    # start PostgreSQL
+pnpm install
+```
+
+Create the environment file:
+
+```bash
+cp .env.example .env
+```
+
+Update the values in `.env` as required.
+
+Start PostgreSQL:
+
+```bash
+pnpm db:up
+```
+
+Run the database migrations:
+
+```bash
 pnpm --filter @apm/api db:migrate
-pnpm --filter @apm/api exec tsx src/db/seed.ts   # optional demo data
 ```
 
-Create the test database if needed, then migrate it:
+Optional: populate the database with local demo data:
 
 ```bash
-docker compose exec postgres createdb -U apm apm_test   # first time only
-DATABASE_URL=postgresql://apm:apm_dev_password@localhost:5433/apm_test \
-  pnpm --filter @apm/api db:migrate
+pnpm --filter @apm/api exec tsx src/db/seed.ts
 ```
 
-### Demo accounts (after seeding)
+The seed script creates demo users and project data for local development.
 
-| Email             | Password       | Role                 |
-| :---------------- | :------------- | :------------------- |
-| `alice@apm.local` | `Password123!` | Project Alpha owner  |
-| `bob@apm.local`   | `Password123!` | Project Alpha member |
-| `carol@apm.local` | `Password123!` | Outsider (Beta only) |
+## Running the Application
 
-## Run
+Start the backend:
 
 ```bash
-pnpm dev:api    # http://localhost:4001
-pnpm dev:web    # http://localhost:5173 (proxies /api and /socket.io)
+pnpm dev:api
 ```
 
-## Verify
+Start the frontend in another terminal:
+
+```bash
+pnpm dev:web
+```
+
+By default:
+
+- Frontend: `http://localhost:5173`
+- API: `http://localhost:4001`
+
+## Testing
+
+Run the automated test suite:
+
+```bash
+pnpm test
+```
+
+Other verification commands:
 
 ```bash
 pnpm build
 pnpm typecheck
 pnpm lint
 pnpm format:check
-pnpm test
 ```
 
-`pnpm test` runs contracts, API, web, and cross-app Vitest suites.
+### End-to-End Tests
 
-### E2E
-
-Playwright currently requires the servers to be running manually (there is no
-`webServer` block yet):
+Start the API:
 
 ```bash
-pnpm dev:api   # terminal 1
-pnpm dev:web   # terminal 2
+pnpm dev:api
+```
+
+Start the frontend in another terminal:
+
+```bash
+pnpm dev:web
+```
+
+Then run:
+
+```bash
 pnpm --filter @apm/tests test:e2e
 ```
 
-E2E expects PostgreSQL on `:5433` with `apm_test` migrated.
+The E2E tests use the test PostgreSQL database, so make sure the test database has been created and migrated before running them.
 
-## Realtime model
+## Real-Time Updates
 
-Writes go through validated, RBAC-checked REST endpoints. After a transaction
-commits, the service emits a domain event that the Socket.IO gateway broadcasts to
-authorized rooms:
+The application uses Socket.IO for real-time communication.
 
-- `user:<userId>` — `notification:new`
-- `board:<boardId>` — `task:created|updated|moved|deleted`, `comment:created|deleted`
+Real-time updates are used for:
 
-Socket handshakes require a valid `apm_access` cookie **and** an allowlisted `Origin`.
+- Task changes
+- Task movement
+- Comments
+- Notifications
+- Project membership changes
 
-## Release status
+Authenticated users only receive updates they are authorized to access.
 
-Wave 3 (realtime + notifications) is complete and verified on `integration`.
-Merging `integration → main` and tagging `v1.0.0` are gated on explicit Human
-approval (see `.agent-ops/handoffs/HANDOFF-T-020.md`).
+## Database
+
+The backend uses PostgreSQL with Drizzle ORM.
+
+For local development, PostgreSQL is started through Docker:
+
+```bash
+pnpm db:up
+```
+
+Database migrations are managed through the API workspace:
+
+```bash
+pnpm --filter @apm/api db:migrate
+```
+
+## Release
+
+**v1.0.0** — CodeAlpha Internship Task 3
+
+The project includes project management, Kanban boards, task assignment, comments, notifications, real-time updates, security checks, and automated testing.
+
+## Internship
+
+This project was developed as **Task 3 of the CodeAlpha Full Stack Development Internship**.
