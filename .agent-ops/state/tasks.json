@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project": "CodeAlpha Task 3 — Collaborative Project Management Tool",
-  "phase": "phase-3-wave-3-complete-awaiting-release-approval",
+  "phase": "phase-3-wave-3-released-v1.0.0",
   "tasks": [
     {
       "id": "T-000",
@@ -188,7 +188,7 @@
       "title": "Final review, pre-release defect fixes, integration verification, and release handoff",
       "owner": "reviewer-integrator-agent",
       "wave": "wave-3",
-      "status": "awaiting_release_approval",
+      "status": "done",
       "depends_on": ["T-019"],
       "verification_report": ".agent-ops/reports/WAVE-3-VERIFICATION.md"
     }
